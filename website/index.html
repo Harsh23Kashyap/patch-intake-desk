@@ -1397,6 +1397,31 @@ body {
   min-width: 44px;
   min-height: 44px;
 }
+
+/* Shared page tools have their own light toolbar and dark source dialog. */
+#ui-edit-bar select {
+  min-height: 44px;
+  color: #26333d !important;
+  background: #eef1f3 !important;
+}
+#border-panel label, #border-panel span {
+  color: #26333d !important;
+}
+#editor-lines { color: #a0a4bc !important; }
+#tab-content, #tab-styles { color: #cdd6f4 !important; }
+#ui-edit-bar > div:first-child { flex-wrap: wrap; gap: 8px; }
+#ui-edit-bar > div:first-child > div { flex-wrap: wrap; min-width: 0; }
+#editor-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 </style>
     <script src="app.js" defer></script>
   </head>
@@ -3280,7 +3305,7 @@ body {
       <div style="display: flex; gap: 2px">
         <button
           onclick="switchEditorTab('content')"
-          id="tab-content"
+          id="tab-content" aria-pressed="true"
           style="
             padding: 6px 14px;
             border-radius: 6px;
@@ -3296,7 +3321,7 @@ body {
         </button>
         <button
           onclick="switchEditorTab('styles')"
-          id="tab-styles"
+          id="tab-styles" aria-pressed="false"
           style="
             padding: 6px 14px;
             border-radius: 6px;
@@ -3345,8 +3370,9 @@ body {
       </div>
     </div>
     <div style="flex: 1; position: relative; overflow: hidden">
+      <p id="editor-help">Tab inserts two spaces. Shift+Tab returns to the source controls. Command or Control+Enter applies changes.</p>
       <textarea
-        id="editor-area"
+        id="editor-area" aria-describedby="editor-help"
         aria-label="Page source"
         spellcheck="false"
         style="
@@ -3369,7 +3395,7 @@ body {
         "
       ></textarea>
       <div
-        id="editor-lines"
+        id="editor-lines" aria-hidden="true"
         style="
           position: absolute;
           top: 0;
@@ -3903,6 +3929,8 @@ body {
     updateLineNumbers();
   }
   function updateEditorTabs() {
+    document.getElementById("tab-content").setAttribute("aria-pressed", String(editorTab === "content"));
+    document.getElementById("tab-styles").setAttribute("aria-pressed", String(editorTab === "styles"));
     document.getElementById("tab-content").style.background =
       editorTab === "content" ? "rgba(255,255,255,0.1)" : "transparent";
     document.getElementById("tab-content").style.color =
@@ -3932,7 +3960,12 @@ body {
   document
     .getElementById("editor-area")
     .addEventListener("keydown", function (e) {
-      if (e.key === "Tab") {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        saveSource();
+        return;
+      }
+      if (e.key === "Tab" && !e.shiftKey) {
         e.preventDefault();
         const s = this.selectionStart;
         this.value =

@@ -1334,7 +1334,7 @@
       <div style="display: flex; gap: 2px">
         <button
           onclick="switchEditorTab('content')"
-          id="tab-content"
+          id="tab-content" aria-pressed="true"
           style="
             padding: 6px 14px;
             border-radius: 6px;
@@ -1350,7 +1350,7 @@
         </button>
         <button
           onclick="switchEditorTab('styles')"
-          id="tab-styles"
+          id="tab-styles" aria-pressed="false"
           style="
             padding: 6px 14px;
             border-radius: 6px;
@@ -1399,8 +1399,9 @@
       </div>
     </div>
     <div style="flex: 1; position: relative; overflow: hidden">
+      <p id="editor-help">Tab inserts two spaces. Shift+Tab returns to the source controls. Command or Control+Enter applies changes.</p>
       <textarea
-        id="editor-area"
+        id="editor-area" aria-describedby="editor-help"
         aria-label="Page source"
         spellcheck="false"
         style="
@@ -1423,7 +1424,7 @@
         "
       ></textarea>
       <div
-        id="editor-lines"
+        id="editor-lines" aria-hidden="true"
         style="
           position: absolute;
           top: 0;
@@ -1957,6 +1958,8 @@
     updateLineNumbers();
   }
   function updateEditorTabs() {
+    document.getElementById("tab-content").setAttribute("aria-pressed", String(editorTab === "content"));
+    document.getElementById("tab-styles").setAttribute("aria-pressed", String(editorTab === "styles"));
     document.getElementById("tab-content").style.background =
       editorTab === "content" ? "rgba(255,255,255,0.1)" : "transparent";
     document.getElementById("tab-content").style.color =
@@ -1986,7 +1989,12 @@
   document
     .getElementById("editor-area")
     .addEventListener("keydown", function (e) {
-      if (e.key === "Tab") {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        saveSource();
+        return;
+      }
+      if (e.key === "Tab" && !e.shiftKey) {
         e.preventDefault();
         const s = this.selectionStart;
         this.value =
