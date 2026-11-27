@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-28",
+  "browser": "Chrome via cua_repl",
+  "axe_version": "4.10.3",
+  "axe_violations": 0,
+  "axe_passes": 54,
+  "axe_incomplete": [
+    {
+      "id": "color-contrast",
+      "nodes": 24,
+      "reason": "SVG text backgrounds not resolved by axe",
+      "manual_role_color_contrast": {
+        "#243038 on #edf0f0": 11.78,
+        "#526069 on #fafbf9": 6.25,
+        "#fafbf9 on #963d25": 6.76,
+        "#fafbf9 on #526069": 6.25
+      }
+    }
+  ],
+  "repairs": [
+    "Added valid region roles to three named horizontal scrollers.",
+    "Source dialog uses explicit 100vw/100dvh.",
+    "Delegated controls survive editor HTML restoration."
+  ],
+  "observed": [
+    "Source dialog opened at1512x771 CSS pixels.",
+    "Source edit Apply followed by Cancel restored original heading.",
+    "After restoration search astropy returned23 matching cases.",
+    "Production layout at100% and220% text scale: scrollWidth1512,viewport1512; no page overflow.",
+    "No browser console error entries."
+  ],
+  "pending": [
+    "Phone/root screenshot matrix",
+    "Full interactive coverage by root",
+    "Lighthouse performance",
+    "Actual spoken screen-reader pass"
+  ],
+  "limitations": "Automated accessibility and semantic DOM inspection are not a spoken screen-reader test."
+}

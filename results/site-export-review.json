@@ -1,0 +1,17 @@
+{
+  "derived_cases": 642,
+  "data_bytes": 894344,
+  "excluded": [
+    "problem_statement",
+    "golden_patch",
+    "test_patch",
+    "explanation",
+    "reasoning",
+    "tests_status",
+    "full patch text",
+    "downloaded source files",
+    "application/SOP claims",
+    "correspondence"
+  ],
+  "publication": "Derived export only; deployment and browser QA are recorded separately."
+}

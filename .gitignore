@@ -7,3 +7,5 @@ __pycache__/
 
 website/qa/
 results/completion-fragment.json
+
+design/ui-skills-baseline-ui.md

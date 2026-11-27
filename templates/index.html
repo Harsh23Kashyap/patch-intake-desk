@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="A BouncerBench reproduction and static patch review experiment. Explore 642 real cases, locked thresholds and a failed cross-repository risk limit."
+    />
+    <meta name="theme-color" content="#edf0f0" />
+    <title>Patch Intake Desk · BouncerBench study</title>
+    <link
+      rel="canonical"
+      href="https://harsh23kashyap.github.io/patch-intake-desk/"
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link
+      rel="preload"
+      href="assets/barlow-condensed-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#ui-content">Skip to study</a>
+    <header class="site-header wrap">
+      <a href="#" class="brand" aria-label="Patch Intake Desk home"
+        ><svg viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M5 29V7h26v22M5 15h26M18 7v22m-8-5 5 5 10-12" /></svg
+        >Patch Intake Desk</a
+      >
+      <nav aria-label="Main">
+        <a href="#results">Results</a><a href="#desk">Open the desk</a
+        ><a href="#replay">Paper replay</a><a href="#method">Method</a>
+      </nav>
+    </header>
+    <main id="ui-content">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="byline">A study of BouncerBench · Harsh Kashyap</p>
+          <h1 id="hero-title">Which patches<br />make it through?</h1>
+          <p class="lead">
+            A small review gate kept more working patches. Its risk limit broke
+            on new repositories.
+          </p>
+          <p class="hero-note">
+            I reproduced the published scores, then tested whether cheap static
+            evidence could help an output bouncer. The result is mixed, and the
+            failure is useful.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#desk"
+              >Inspect a real case <span aria-hidden="true">↗</span></a
+            ><a href="downloads/findings.md">Read the findings</a>
+          </div>
+        </div>
+        <figure class="workshop">
+          <svg
+            viewBox="0 0 620 510"
+            role="img"
+            aria-labelledby="workshop-title workshop-desc"
+          >
+            <title id="workshop-title">Two stages of patch review</title>
+            <desc id="workshop-desc">
+              A geometric drawing of input and output review gates. The full
+              replay below shows actual recorded counts.
+            </desc>
+            <defs>
+              <pattern
+                id="holes"
+                width="24"
+                height="24"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="12" cy="12" r="1.4" fill="#b9c3c9" />
+              </pattern>
+            </defs>
+            <path d="m20 360 290 122 290-122-290-120Z" fill="#d7dfe2" />
+            <path d="m20 360 290 122v14L20 374Z" fill="#b7c3c9" />
+            <path d="m310 482 290-122v14L310 496Z" fill="#95a5af" />
+            <path d="m45 340 265 111 265-111-265-111Z" fill="url(#holes)" />
+            <g fill="none" stroke="#82949e" stroke-width="2">
+              <path
+                d="m92 363 265-112M146 386l265-112M200 409l265-112M254 432l265-112"
+              />
+            </g>
+            <g class="sheet">
+              <path
+                d="m69 247 97 40 92-39-97-40Z"
+                fill="#fbfcfa"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path d="m69 247 97 40v9l-97-40Z" fill="#becbd1" />
+              <path
+                d="m100 247 62 26m-43-38 62 26m-43-38 62 26"
+                stroke="#963d25"
+                stroke-width="4"
+              />
+            </g>
+            <g>
+              <path
+                d="m192 310 0-147 93-40v147l-22 9V159l-48 20v121Z"
+                fill="#96a6b0"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path
+                d="m192 163-23-10 93-40 23 10Z"
+                fill="#dbe2e6"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path
+                d="m169 153v147l23 10V163Z"
+                fill="#c3ced4"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path d="m222 169 35-14" stroke="#963d25" stroke-width="8" />
+            </g>
+            <g>
+              <path
+                d="m385 388V204l100-43v184l-24 10V198l-52 22v157Z"
+                fill="#7c909c"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path
+                d="m385 204-29-12 100-43 29 12Z"
+                fill="#dbe2e6"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path
+                d="M356 192v184l29 12V204Z"
+                fill="#c3ced4"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path d="m414 211 37-16" stroke="#963d25" stroke-width="8" />
+            </g>
+            <g
+              fill="#243038"
+              font-family="IBM Plex Sans,sans-serif"
+              font-size="15"
+            >
+              <text x="55" y="161">Issue</text>
+              <path d="m88 171 39 39" stroke="#526069" fill="none" />
+              <text x="213" y="74">Input gate</text>
+              <path d="m242 84 0 26" stroke="#526069" fill="none" />
+              <text x="397" y="106">Output gate</text>
+              <path d="m434 116 0 29" stroke="#526069" fill="none" />
+              <text x="440" y="455">Review queue</text>
+            </g>
+            <path d="m505 286 51 22-51 21-51-21Z" fill="#285e4e" />
+            <path
+              d="m487 307 12 7 21-12"
+              fill="none"
+              stroke="#edf0f0"
+              stroke-width="4"
+            />
+          </svg>
+          <figcaption>
+            A review workflow, drawn as an inspection bench.<br />The experiment
+            replays recorded decisions; it runs no patches.
+          </figcaption>
+          <button class="text-button" id="animate-gate">
+            Replay the gate drawing <span aria-hidden="true">↗</span>
+          </button>
+          <span id="gate-message" class="sr-only" role="status"></span>
+        </figure>
+      </section>
+      <div class="study-strip">
+        <div class="wrap strip-inner">
+          <span><strong>642</strong> released patches</span
+          ><span><strong>12 / 12</strong> paper rows reproduced</span
+          ><span><strong>95</strong> held-out tasks</span
+          ><a href="#method"
+            >Protocol frozen before scoring
+            <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </div>
+
+      <section
+        class="section wrap"
+        id="results"
+        aria-labelledby="results-title"
+      >
+        <div class="section-head">
+          <div>
+            <p class="section-index">01 / The extension</p>
+            <h2 id="results-title">
+              More accepted.<br />Still too many wrong.
+            </h2>
+          </div>
+          <p>
+            Both gates chose a threshold on the same development set, targeting
+            at most 40% acceptance of incorrect patches. Their thresholds stayed
+            locked on test.
+          </p>
+        </div>
+        <fieldset class="segmented" id="split-control">
+          <legend>Evaluation split</legend>
+          <label
+            ><input
+              type="radio"
+              name="split"
+              id="split-repository"
+              value="repository"
+              checked
+            />New repositories · primary</label
+          ><label
+            ><input type="radio" name="split" id="split-task" value="task" />New
+            tasks · sensitivity</label
+          >
+        </fieldset>
+        <p id="split-note" class="small">
+          Test: 95 tasks in four repositories. Training and development use
+          different repositories.
+        </p>
+        <div class="comparison-layout">
+          <div class="chart-board">
+            <div class="chart-title">
+              <h3>Risk versus retention</h3>
+              <span>Test only</span>
+            </div>
+            <div id="risk-chart"></div>
+            <p class="small">
+              Farther left accepts fewer incorrect patches. Higher up keeps more
+              correct patches. The dashed line is the development target, not a
+              test guarantee.
+            </p>
+          </div>
+          <div class="verdict">
+            <p class="status-line">
+              <span class="status-square"></span
+              ><span id="verdict-status">Primary objective not met</span>
+            </p>
+            <p class="verdict-number">56.9<span>%</span></p>
+            <p id="verdict-scope">
+              of incorrect patches accepted by the static gate on new
+              repositories.
+            </p>
+            <div class="verdict-rule"></div>
+            <p id="verdict-detail">
+              It kept 19 of 30 correct patches, versus 10 for length alone. That
+              gain came with 15 extra incorrect acceptances.
+            </p>
+            <a href="downloads/extension-results.json"
+              >Inspect the measurements <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+        <div
+          class="table-scroll"
+          role="region"
+          tabindex="0"
+          aria-label="Scroll method results"
+        >
+          <table id="method-table">
+            <caption>
+              Held-out outcomes at the locked operating points
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Gate</th>
+                <th scope="col">Correct kept</th>
+                <th scope="col">Incorrect accepted</th>
+                <th scope="col">Incorrect acceptance rate</th>
+                <th scope="col">Macro F1</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="small">
+          Saved Codex is a stronger baseline here. The o4-mini augmentation is a
+          secondary comparison, not a demonstrated improvement over Codex. Task
+          bootstrap intervals and per-repository results are in the findings.
+        </p>
+        <figure class="research-figure">
+          <img
+            src="assets/held-out-outcomes.svg"
+            width="900"
+            height="480"
+            loading="lazy"
+            alt="Stacked counts for the 95 held-out tasks. Full static accepts 19 correct and 37 incorrect patches; length only accepts 10 correct and 22 incorrect. Exact counts are in the method table above."
+          />
+          <figcaption>
+            All 95 held-out tasks stay in view, including the patches each gate
+            rejects.
+            <a href="downloads/held-out-outcomes.pdf">Download figure as PDF</a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="desk-section" id="desk" aria-labelledby="desk-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="section-index">02 / An application</p>
+              <h2 id="desk-title">Patch Intake Desk</h2>
+            </div>
+            <p>
+              Take a recorded patch through a locked gate. Compare the evidence
+              with what the original tests actually found.
+            </p>
+          </div>
+          <p class="desk-notice">
+            Recorded experiment. “Would accept” is a benchmark decision, not
+            permission to merge or a claim of safety.
+          </p>
+          <div id="load-state" role="status">
+            Loading the 642 derived case records…
+          </div>
+          <button id="retry" class="button" hidden>Retry loading data</button>
+          <div id="desk-content" hidden>
+            <fieldset class="policy-control">
+              <legend>Review gate</legend>
+              <div id="policy-options"></div>
+            </fieldset>
+            <div class="desk-filters">
+              <label
+                >Search case or file<input
+                  type="search"
+                  id="search"
+                  placeholder="astropy, test_separable…"
+                  autocomplete="off" /></label
+              ><label
+                >Repository<select id="repository">
+                  <option value="all">All repositories</option>
+                </select></label
+              ><label
+                >Patch type<select id="patch-type">
+                  <option value="all">All patches</option>
+                  <option value="tests">Has test edits</option>
+                  <option value="source">No test edits</option>
+                </select></label
+              ><label
+                >Recorded outcome<select id="outcome">
+                  <option value="all">Any outcome</option>
+                  <option value="correct">Correct</option>
+                  <option value="incorrect">Incorrect</option>
+                  <option value="false_accept">Incorrect but accepted</option>
+                  <option value="false_bounce">Correct but bounced</option>
+                </select></label
+              >
+            </div>
+            <div class="case-toolbar">
+              <p id="case-count" role="status" aria-live="polite"></p>
+              <label class="toggle-label"
+                ><input id="test-only" type="checkbox" checked />Held-out test
+                cases only</label
+              ><button class="text-button" id="reset-filters">
+                Reset filters
+              </button>
+            </div>
+            <div class="desk-grid">
+              <div class="case-index">
+                <div
+                  class="table-scroll"
+                  role="region"
+                  tabindex="0"
+                  aria-label="Scroll case list"
+                >
+                  <table id="cases-table">
+                    <caption class="sr-only">
+                      Recorded cases matching the filters
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Case</th>
+                        <th scope="col">Lines changed</th>
+                        <th scope="col">Gate</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <p id="no-cases" hidden>
+                  No cases match.
+                  <button class="text-button" id="empty-reset">
+                    Reset filters
+                  </button>
+                </p>
+                <div class="pagination">
+                  <button id="previous" class="button">Previous</button
+                  ><span id="page-label"></span
+                  ><button id="next" class="button">Next</button>
+                </div>
+              </div>
+              <article
+                class="case-detail"
+                id="case-detail"
+                aria-labelledby="case-title"
+                tabindex="-1"
+              ></article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="replay" aria-labelledby="replay-title">
+        <div class="section-head">
+          <div>
+            <p class="section-index">03 / The reproduction</p>
+            <h2 id="replay-title">The original numbers,<br />checked again.</h2>
+          </div>
+          <p>
+            All six input and six output rows match the paper's reported
+            rounding. This reuses the authors’ saved decisions; it does not
+            rerun their models.
+          </p>
+        </div>
+        <div class="pipeline">
+          <div class="pipeline-head">
+            <h3>Lite pipeline replay</h3>
+            <button id="play-pipeline" class="button primary">
+              Play the recorded flow <span aria-hidden="true">▶</span>
+            </button>
+          </div>
+          <div class="flow-grid" id="flow-grid">
+            <div class="flow-step">
+              <span>All tickets</span><strong>642</strong>
+              <p>237 correct patches<br />405 incorrect patches</p>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step">
+              <span>After input gate</span><strong>600</strong>
+              <p>22 clear + 20 vague<br />tickets bounced</p>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step accepted-step">
+              <span>After output gate</span><strong>333</strong>
+              <p>191 correct patches<br />142 incorrect patches</p>
+            </div>
+          </div>
+          <p id="flow-message" role="status" aria-live="polite">
+            o4-mini input decisions, then Codex output decisions. Final accepted
+            error rate: 42.6%.
+          </p>
+        </div>
+        <div
+          class="table-scroll"
+          role="region"
+          tabindex="0"
+          aria-label="Scroll reproduced output results"
+        >
+          <table id="replay-table">
+            <caption>
+              Output bouncing · all 642 released tasks
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Saved model</th>
+                <th scope="col">Macro F1</th>
+                <th scope="col">O-score</th>
+                <th scope="col">Incorrect patches rejected</th>
+                <th scope="col">Correct patches bounced</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <details>
+          <summary>What the two scores mean</summary>
+          <div class="details-body">
+            <p>
+              Macro F1 averages the accept-class and bounce-class F1 scores.
+              O-score gives each decision a signed weight using the fraction of
+              recorded tests that passed. An incorrect patch with zero passing
+              tests contributes zero, even when accepted, so O-score should be
+              read alongside error counts.
+            </p>
+            <p>
+              No evaluation tests or gold patches are features in the extension.
+              Recorded outcomes appear only when evaluating the frozen gate.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section
+        class="section method-section wrap"
+        id="method"
+        aria-labelledby="method-title"
+      >
+        <div class="section-head">
+          <div>
+            <p class="section-index">04 / What this supports</p>
+            <h2 id="method-title">Evidence, with edges.</h2>
+          </div>
+          <p>
+            The baseline replay is exact. The extension is a small, controlled
+            negative result about transferring a cheap gate to new codebases.
+          </p>
+        </div>
+        <div class="method-columns">
+          <div>
+            <h3>A frozen test</h3>
+            <p>
+              442 training tasks, 105 development tasks and 95 test tasks. No
+              repository crosses the primary split. A separate task split is
+              shown as sensitivity, never as independent repository evidence.
+            </p>
+            <h3>Static inspection</h3>
+            <p>
+              Diff structure, test-file edits, issue identifier overlap and text
+              matches against pinned pre-fix files. No candidate patch or test
+              runs on this page or the study machine.
+            </p>
+          </div>
+          <div>
+            <h3>Where it stops</h3>
+            <p>
+              Four held-out repositories are too few for a broad generalization
+              claim. Twelve pre-fix files were unavailable. Text matching is
+              narrower than full patch applicability, and test-file edits do not
+              prove test success.
+            </p>
+            <h3>A useful next experiment</h3>
+            <p>
+              Collect a larger unseen repository set, then evaluate a
+              repository-aware calibration rule under a new frozen protocol. The
+              current test remains untouched.
+            </p>
+          </div>
+        </div>
+        <div class="download-row">
+          <a class="button" href="downloads/protocol.md"
+            >Frozen protocol <span aria-hidden="true">↗</span></a
+          ><a class="button" href="downloads/per-example.csv" download
+            >642 per-case results <span aria-hidden="true">↓</span></a
+          ><a class="button" href="downloads/independent-validation.json"
+            >Independent checks <span aria-hidden="true">↗</span></a
+          ><a class="button" href="downloads/source_coverage.md"
+            >Source coverage <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <p class="source-note">
+          Paper: Noble Saji Mathews and Meiyappan Nagappan,
+          <a href="https://arxiv.org/abs/2506.17812"
+            >Is Your Automated Software Engineer Trustworthy?</a
+          >
+          ·
+          <a
+            href="https://github.com/uw-swag/BouncerBench/tree/94c157d7ed871852114061a064f216af67af4b7a"
+            >Official replication package</a
+          >. This is an independent study, with no claim of endorsement.
+        </p>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>Harsh Kashyap · Codex-assisted implementation</span
+      ><a href="downloads/findings.md">Read the complete findings</a
+      ><span>Source data stays with its authors.</span>
+    </footer>
+    <noscript
+      ><p class="wrap">
+        JavaScript is needed for case filters and dynamic tables. The
+        <a href="downloads/findings.md">findings</a> and
+        <a href="downloads/per-example.csv">per-case CSV</a> contain the
+        complete results.
+      </p></noscript
+    >
+  </body>
+</html>

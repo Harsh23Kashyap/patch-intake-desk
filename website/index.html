@@ -1,0 +1,3967 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="A BouncerBench reproduction and static patch review experiment. Explore 642 real cases, locked thresholds and a failed cross-repository risk limit."
+    />
+    <meta name="theme-color" content="#edf0f0" />
+    <title>Patch Intake Desk · BouncerBench study</title>
+    <link
+      rel="canonical"
+      href="https://harsh23kashyap.github.io/patch-intake-desk/"
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link
+      rel="preload"
+      href="assets/barlow-condensed-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style id="ui-local-styles">@font-face {
+  font-family: "Barlow Condensed";
+  src: url("assets/barlow-condensed-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("assets/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("assets/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --font-scale: 1;
+  --paper: #edf0f0;
+  --surface: #fafbf9;
+  --steel: #dbe2e6;
+  --line: #b8c4ca;
+  --ink: #243038;
+  --muted: #526069;
+  --rust: #963d25;
+  --rust-soft: #f0ded5;
+  --good: #285e4e;
+  --good-soft: #dae8e1;
+  --focus: #00589b;
+  --radius: 4px;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: calc(17px * var(--font-scale));
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+a:hover {
+  color: var(--rust);
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+input,
+select,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--rust);
+}
+button,
+input,
+select {
+  min-height: 44px;
+}
+input[type="radio"],
+input[type="checkbox"] {
+  min-height: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+input,
+select {
+  border: 1px solid #8c9ca6;
+  background: var(--surface);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  max-width: 100%;
+}
+input[type="search"] {
+  width: 100%;
+}
+input::placeholder {
+  color: var(--muted);
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 600;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(
+    calc(64px * var(--font-scale)),
+    calc(7.8vw * var(--font-scale)),
+    calc(108px * var(--font-scale))
+  );
+}
+h2 {
+  font-size: clamp(
+    calc(42px * var(--font-scale)),
+    calc(4.3vw * var(--font-scale)),
+    calc(64px * var(--font-scale))
+  );
+}
+h3 {
+  font-size: calc(22px * var(--font-scale));
+  line-height: 1.3;
+}
+p {
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+p + p {
+  margin-top: 16px;
+}
+[hidden] {
+  display: none !important;
+}
+.wrap {
+  width: min(1296px, calc(100% - 80px));
+  margin-inline: auto;
+}
+.skip {
+  position: absolute;
+  left: 24px;
+  top: -80px;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--surface);
+  z-index: 20;
+}
+.skip:focus {
+  top: 12px;
+}
+.site-header {
+  min-height: 96px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: calc(20px * var(--font-scale));
+}
+.brand svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: var(--rust);
+  stroke-width: 2.5;
+}
+nav {
+  display: flex;
+  gap: 32px;
+}
+nav a {
+  font-size: calc(15px * var(--font-scale));
+  text-decoration: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 32px;
+  padding-block: 80px 64px;
+  align-items: center;
+}
+.byline,
+.section-index {
+  font-size: calc(14px * var(--font-scale));
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.lead {
+  font-size: calc(24px * var(--font-scale));
+  line-height: 1.4;
+  margin-top: 28px;
+  max-width: 31ch;
+}
+.hero-note {
+  font-size: calc(16px * var(--font-scale));
+  color: var(--muted);
+  max-width: 44ch;
+  margin-top: 20px;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+.hero-actions > a:last-child {
+  font-size: calc(15px * var(--font-scale));
+}
+.button {
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  min-height: 44px;
+  padding: 11px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  line-height: 1.4;
+  text-decoration: none;
+  background: transparent;
+  font-size: calc(15px * var(--font-scale));
+  font-weight: 600;
+  white-space: normal;
+}
+.button:hover {
+  background: var(--steel);
+  color: var(--ink);
+}
+.button.primary {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: var(--surface);
+}
+.button.primary:hover {
+  background: #73301e;
+}
+.workshop {
+  width: 100%;
+  align-self: end;
+}
+.workshop > svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.workshop figcaption {
+  font-size: calc(13px * var(--font-scale));
+  line-height: 1.5;
+  color: var(--muted);
+  padding-left: 24px;
+}
+.study-strip {
+  background: var(--ink);
+  color: var(--paper);
+}
+.strip-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 92px;
+  font-size: calc(14px * var(--font-scale));
+}
+.strip-inner strong {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: calc(32px * var(--font-scale));
+  margin-right: 8px;
+  font-weight: 600;
+}
+.strip-inner a {
+  font-size: calc(13px * var(--font-scale));
+}
+.strip-inner a:hover {
+  color: #f0b294;
+}
+.section {
+  padding-block: 96px;
+}
+.section-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: end;
+  margin-bottom: 40px;
+}
+.section-head > p {
+  font-size: calc(18px * var(--font-scale));
+  color: var(--muted);
+  padding-bottom: 4px;
+  max-width: 48ch;
+}
+.section-index {
+  margin-bottom: 18px;
+}
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  width: fit-content;
+  margin: 0 0 12px;
+}
+.segmented legend,
+.policy-control legend {
+  font-size: calc(14px * var(--font-scale));
+  font-weight: 600;
+  padding: 0 8px;
+  margin-left: 8px;
+}
+.segmented label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: calc(15px * var(--font-scale));
+  cursor: pointer;
+}
+.segmented label:has(input:checked) {
+  background: var(--surface);
+}
+.small {
+  font-size: calc(14px * var(--font-scale));
+  color: var(--muted);
+}
+.comparison-layout {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 48px;
+  margin-block: 32px;
+}
+.chart-board {
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.chart-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.chart-title span {
+  font-size: calc(13px * var(--font-scale));
+  color: var(--muted);
+}
+#risk-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#risk-chart text {
+  font-family: "IBM Plex Sans", sans-serif;
+  fill: var(--muted);
+  font-size: calc(15px * var(--font-scale));
+}
+.chart-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  padding-left: 12px;
+  font-size: calc(13px * var(--font-scale));
+  margin-bottom: 20px;
+}
+.chart-legend b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+}
+.verdict {
+  padding-block: 20px;
+}
+.status-line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: calc(14px * var(--font-scale));
+  color: var(--rust);
+  font-weight: 600;
+}
+.status-square {
+  height: 8px;
+  width: 8px;
+  background: var(--rust);
+  display: inline-block;
+}
+.verdict-number {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: calc(112px * var(--font-scale));
+  line-height: 1.1;
+  margin-top: 24px;
+}
+.verdict-number span {
+  font-size: calc(44px * var(--font-scale));
+}
+.verdict > p:not(.verdict-number):not(.status-line) {
+  font-size: calc(18px * var(--font-scale));
+  max-width: 30ch;
+}
+.verdict-rule {
+  height: 1px;
+  background: var(--line);
+  margin: 24px 0;
+}
+.verdict > a {
+  display: inline-block;
+  margin-top: 24px;
+  font-size: calc(14px * var(--font-scale));
+}
+.table-scroll {
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: calc(14px * var(--font-scale));
+  text-align: left;
+}
+caption {
+  text-align: left;
+  font-weight: 600;
+  font-size: calc(16px * var(--font-scale));
+  margin-bottom: 16px;
+}
+th,
+td {
+  padding: 16px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+th {
+  font-size: calc(13px * var(--font-scale));
+  color: var(--muted);
+  font-weight: 600;
+}
+th:first-child,
+td:first-child {
+  padding-left: 0;
+}
+th:not(:first-child),
+td:not(:first-child) {
+  text-align: right;
+}
+tbody tr:first-child td {
+  border-top: 1px solid var(--line);
+}
+#method-table td:first-child {
+  font-weight: 600;
+}
+#method-table {
+  min-width: 680px;
+}
+.section > .small {
+  margin-top: 20px;
+}
+.desk-section {
+  background: var(--steel);
+  padding-block: 80px;
+}
+.desk-notice {
+  font-size: calc(14px * var(--font-scale));
+  border-block: 1px solid #9cacb5;
+  padding-block: 16px;
+  margin-bottom: 32px;
+  max-width: none;
+}
+.policy-control {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.policy-control legend {
+  padding: 0;
+  margin: 0 0 12px;
+}
+#policy-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#policy-options label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  border: 1px solid #8d9da7;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: calc(14px * var(--font-scale));
+  cursor: pointer;
+}
+#policy-options label:has(input:checked) {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+#policy-options input {
+  accent-color: #c67655;
+}
+.desk-filters {
+  display: grid;
+  grid-template-columns: 1.5fr 1.15fr 1fr 1.2fr;
+  gap: 16px;
+  margin-top: 28px;
+}
+.desk-filters > label {
+  display: grid;
+  gap: 8px;
+  font-size: calc(13px * var(--font-scale));
+  font-weight: 600;
+  align-content: start;
+}
+.desk-filters input,
+.desk-filters select {
+  font-size: calc(14px * var(--font-scale));
+  font-weight: 400;
+  width: 100%;
+}
+.case-toolbar {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 20px;
+  font-size: calc(13px * var(--font-scale));
+}
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.text-button {
+  border: 0;
+  background: transparent;
+  padding: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 44px;
+  font-size: calc(14px * var(--font-scale));
+}
+.desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 32px;
+  align-items: start;
+}
+.case-index {
+  min-width: 0;
+}
+.case-index table {
+  min-width: 460px;
+}
+#cases-table th {
+  padding: 8px 12px;
+  background: var(--steel);
+}
+#cases-table th:first-child,
+#cases-table td:first-child {
+  padding-left: 0;
+}
+#cases-table td {
+  padding: 4px 12px;
+}
+.case-pick {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 10px 12px;
+  font-size: calc(13px * var(--font-scale));
+  font-weight: 600;
+  border-left: 3px solid transparent;
+}
+.case-pick span {
+  display: block;
+  font-size: calc(11px * var(--font-scale));
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 2px;
+}
+.case-pick[aria-pressed="true"] {
+  background: var(--surface);
+  border-left-color: var(--rust);
+}
+#cases-table td:last-child {
+  font-size: calc(12px * var(--font-scale));
+  white-space: nowrap;
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: calc(13px * var(--font-scale));
+}
+.pagination .button {
+  padding: 10px 12px;
+  font-size: calc(13px * var(--font-scale));
+}
+.case-detail {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid #93a5ae;
+  position: sticky;
+  top: 24px;
+  padding: 28px;
+}
+.case-detail h3 {
+  font-size: calc(24px * var(--font-scale));
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.case-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: calc(12px * var(--font-scale));
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+.decision {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-block: 24px;
+  border-block: 1px solid var(--line);
+  margin-block: 24px;
+}
+.decision > strong {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: calc(40px * var(--font-scale));
+  line-height: 1.15;
+  font-weight: 600;
+}
+.decision > span {
+  font-size: calc(12px * var(--font-scale));
+  color: var(--muted);
+  max-width: 18ch;
+}
+.evidence-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 24px;
+}
+.evidence-list dt {
+  font-size: calc(12px * var(--font-scale));
+  color: var(--muted);
+}
+.evidence-list dd {
+  margin: 4px 0 0;
+  font-size: calc(20px * var(--font-scale));
+  font-weight: 600;
+}
+.evidence-list dd span {
+  font-size: calc(12px * var(--font-scale));
+  font-weight: 400;
+}
+.case-detail details {
+  margin-top: 24px;
+}
+.case-detail summary {
+  font-size: calc(14px * var(--font-scale));
+}
+.file-list {
+  padding-left: 18px;
+  font-size: calc(12px * var(--font-scale));
+  overflow-wrap: anywhere;
+}
+.file-list li {
+  margin-block: 8px;
+}
+.file-list span {
+  display: block;
+  color: var(--muted);
+}
+.outcome-panel {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.outcome-panel > button {
+  font-size: calc(14px * var(--font-scale));
+}
+.outcome-result {
+  background: var(--steel);
+  padding: 16px;
+  font-size: calc(14px * var(--font-scale));
+  margin-top: 12px;
+}
+.outcome-result.correct {
+  background: var(--good-soft);
+}
+.outcome-result.incorrect {
+  background: var(--rust-soft);
+}
+.case-source {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+  font-size: calc(12px * var(--font-scale));
+}
+.case-source code {
+  font-size: calc(11px * var(--font-scale));
+}
+.pipeline {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 32px;
+  margin-bottom: 40px;
+  overflow: hidden;
+}
+.pipeline-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+.pipeline-head .button {
+  background: #d59070;
+  color: var(--ink);
+  border-color: #d59070;
+}
+.pipeline-head .button:hover {
+  background: #edb69a;
+}
+.flow-grid {
+  display: grid;
+  grid-template-columns: 1fr 36px 1fr 36px 1fr;
+  align-items: center;
+  gap: 16px;
+  margin-block: 40px;
+}
+.flow-step {
+  border: 1px solid #637781;
+  padding: 24px;
+  min-height: 200px;
+}
+.flow-step > span {
+  font-size: calc(13px * var(--font-scale));
+}
+.flow-step strong {
+  display: block;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: calc(64px * var(--font-scale));
+  font-weight: 600;
+  line-height: 1.4;
+}
+.flow-step p {
+  font-size: calc(14px * var(--font-scale));
+  color: #c5d1d7;
+}
+.accepted-step {
+  border-color: #d59070;
+}
+.flow-arrow {
+  font-size: calc(28px * var(--font-scale));
+  text-align: center;
+}
+.pipeline > p {
+  font-size: calc(14px * var(--font-scale));
+  color: #c5d1d7;
+  max-width: none;
+}
+.flow-step.pulse {
+  animation: pulse 460ms ease-out both;
+}
+@keyframes pulse {
+  from {
+    opacity: 0.35;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+#replay-table {
+  min-width: 650px;
+}
+details {
+  margin-top: 28px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 600;
+  display: list-item;
+  align-content: center;
+}
+.details-body {
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: calc(15px * var(--font-scale));
+}
+.method-section {
+  border-top: 1px solid var(--line);
+}
+.method-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+}
+.method-columns h3 {
+  margin-bottom: 16px;
+}
+.method-columns p {
+  font-size: calc(16px * var(--font-scale));
+  color: var(--muted);
+}
+.method-columns p + h3 {
+  margin-top: 28px;
+}
+.download-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 40px;
+}
+.source-note {
+  font-size: calc(14px * var(--font-scale));
+  color: var(--muted);
+  margin-top: 32px;
+  max-width: 88ch;
+}
+footer {
+  border-top: 1px solid var(--line);
+  min-height: 104px;
+  padding-block: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  font-size: calc(13px * var(--font-scale));
+  color: var(--muted);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 1080px) {
+  .wrap {
+    width: calc(100% - 48px);
+  }
+  nav {
+    gap: 20px;
+  }
+  .hero {
+    gap: 16px;
+    padding-top: 56px;
+  }
+  .hero-note {
+    max-width: 38ch;
+  }
+  .lead {
+    font-size: calc(22px * var(--font-scale));
+  }
+  .strip-inner {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding-block: 20px;
+    gap: 16px 32px;
+  }
+  .strip-inner a {
+    margin-left: auto;
+  }
+  .comparison-layout {
+    gap: 24px;
+    grid-template-columns: 1.5fr 1fr;
+  }
+  .chart-board {
+    padding: 20px;
+  }
+  .desk-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .case-detail {
+    padding: 20px;
+  }
+  .desk-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .case-toolbar {
+    gap: 12px;
+  }
+  .flow-step {
+    padding: 16px;
+  }
+  .section-head {
+    gap: 32px;
+  }
+}
+@media (max-width: 760px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .site-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding-block: 20px;
+  }
+  .brand {
+    font-size: calc(19px * var(--font-scale));
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  nav a {
+    font-size: calc(13px * var(--font-scale));
+    min-height: 44px;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    padding-block: 40px 32px;
+    gap: 24px;
+  }
+  h1 {
+    font-size: calc(72px * var(--font-scale));
+  }
+  .byline {
+    margin-bottom: 20px;
+    font-size: calc(12px * var(--font-scale));
+  }
+  .lead {
+    font-size: calc(22px * var(--font-scale));
+    max-width: 32ch;
+    margin-top: 24px;
+  }
+  .hero-note {
+    max-width: 44ch;
+  }
+  .hero-actions {
+    gap: 20px;
+    margin-top: 24px;
+  }
+  .workshop {
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  .workshop > svg {
+    max-height: 360px;
+  }
+  .workshop figcaption {
+    font-size: calc(12px * var(--font-scale));
+    padding-left: 8px;
+  }
+  .strip-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    font-size: calc(12px * var(--font-scale));
+  }
+  .strip-inner strong {
+    display: block;
+    font-size: calc(32px * var(--font-scale));
+    line-height: 1.2;
+  }
+  .strip-inner a {
+    margin-left: 0;
+    align-self: center;
+    font-size: calc(12px * var(--font-scale));
+  }
+  .section {
+    padding-block: 56px;
+  }
+  .section-head {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+  .section-head > p {
+    font-size: calc(17px * var(--font-scale));
+    max-width: 48ch;
+  }
+  h2 {
+    font-size: calc(48px * var(--font-scale));
+  }
+  .segmented {
+    flex-direction: column;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  .segmented label {
+    font-size: calc(14px * var(--font-scale));
+  }
+  .comparison-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .chart-board {
+    padding: 20px 16px;
+  }
+  .chart-legend {
+    font-size: calc(12px * var(--font-scale));
+    gap: 12px;
+  }
+  .verdict {
+    padding: 16px 0;
+  }
+  .verdict-number {
+    font-size: calc(96px * var(--font-scale));
+    margin-top: 12px;
+  }
+  .verdict > p:not(.verdict-number):not(.status-line) {
+    max-width: 40ch;
+  }
+  .verdict-rule {
+    margin-block: 20px;
+  }
+  .desk-section {
+    padding-block: 56px;
+  }
+  .desk-notice {
+    font-size: calc(13px * var(--font-scale));
+  }
+  .desk-filters {
+    gap: 12px;
+  }
+  .case-toolbar {
+    flex-wrap: wrap;
+  }
+  .case-toolbar > p {
+    width: 100%;
+  }
+  .case-toolbar .text-button {
+    margin-left: auto;
+  }
+  .desk-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .case-detail {
+    position: static;
+    padding: 24px;
+  }
+  .case-index table {
+    min-width: 420px;
+  }
+  .case-detail h3 {
+    font-size: calc(24px * var(--font-scale));
+  }
+  .evidence-list {
+    gap: 20px;
+  }
+  .pipeline {
+    padding: 24px 20px;
+  }
+  .pipeline-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .flow-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-block: 28px;
+  }
+  .flow-step {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 16px;
+  }
+  .flow-step strong {
+    grid-row: 1/3;
+    grid-column: 2;
+    justify-self: end;
+    font-size: calc(56px * var(--font-scale));
+  }
+  .flow-step p {
+    font-size: calc(12px * var(--font-scale));
+  }
+  .flow-arrow {
+    transform: rotate(90deg);
+    line-height: 1;
+  }
+  .method-columns {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .download-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .download-row .button {
+    font-size: calc(13px * var(--font-scale));
+    padding: 12px;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-block: 28px;
+  }
+  .small {
+    font-size: calc(13px * var(--font-scale));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.research-figure {
+  margin-top: 40px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 24px;
+}
+.research-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.research-figure figcaption {
+  font-size: calc(13px * var(--font-scale));
+  color: var(--muted);
+  margin-top: 16px;
+}
+.workshop > .text-button {
+  font-size: calc(13px * var(--font-scale));
+  margin-left: 16px;
+}
+.sheet.feeding {
+  animation: feed-sheet 1800ms ease-out both;
+}
+@keyframes feed-sheet {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(302px, 126px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(340px, 142px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet.feeding {
+    animation: none !important;
+  }
+}
+@media (max-width: 760px) {
+  .research-figure {
+    padding: 12px;
+  }
+  .research-figure figcaption {
+    font-size: calc(12px * var(--font-scale));
+  }
+}
+#ui-toolbar {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  max-width: calc(100vw - 32px);
+  bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  flex-wrap: wrap;
+}
+#ui-toolbar button,
+#ui-toolbar #size-label {
+  color: var(--ink) !important;
+}
+#ui-toolbar button {
+  min-width: 44px;
+  min-height: 44px;
+}
+#ui-toolbar button svg {
+  width: 16px;
+  height: 16px;
+}
+#ui-edit-bar {
+  max-height: 65vh;
+  overflow: auto;
+  background: var(--surface) !important;
+  backdrop-filter: none !important;
+}
+#ui-edit-bar > div:first-child,
+#ui-edit-bar > div:first-child > div {
+  flex-wrap: wrap;
+  gap: 8px !important;
+  min-width: 0;
+}
+#ui-edit-bar button {
+  flex-shrink: 0;
+  min-width: 32px;
+  min-height: 32px;
+}
+#ui-edit-bar select {
+  color: var(--ink) !important;
+  background: var(--steel) !important;
+}
+#ui-editor-modal {
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+}
+body {
+  padding-bottom: 72px;
+}
+.large-type .hero,
+.large-type .section-head,
+.large-type .comparison-layout,
+.large-type .desk-grid,
+.large-type .method-columns {
+  grid-template-columns: 1fr;
+}
+.large-type .site-header,
+.large-type .strip-inner {
+  flex-wrap: wrap;
+}
+.large-type nav {
+  flex-wrap: wrap;
+}
+.large-type .workshop {
+  max-width: 600px;
+}
+.large-type .case-detail {
+  position: static;
+}
+.large-type .desk-filters {
+  grid-template-columns: 1fr 1fr;
+}
+.large-type .segmented {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.large-type .case-toolbar {
+  flex-wrap: wrap;
+}
+.large-type h1 {
+  overflow-wrap: anywhere;
+}
+.large-type .pipeline-head {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .large-type .desk-filters {
+    grid-template-columns: 1fr;
+  }
+  .large-type .download-row {
+    grid-template-columns: 1fr;
+  }
+  .large-type .evidence-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  #ui-toolbar,
+  #ui-edit-bar,
+  #ui-editor-modal {
+    display: none !important;
+  }
+  body {
+    padding-bottom: 0;
+  }
+}
+#ui-editor-modal {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.comparison-layout > * {
+  min-width: 0;
+}
+.verdict-number {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .large-type .verdict-number span {
+    display: block;
+    font-size: calc(44px * var(--font-scale));
+  }
+  .large-type .chart-title {
+    flex-wrap: wrap;
+  }
+}
+</style>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#ui-content">Skip to study</a>
+    <header class="site-header wrap">
+      <a href="#" class="brand" aria-label="Patch Intake Desk home"
+        ><svg viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M5 29V7h26v22M5 15h26M18 7v22m-8-5 5 5 10-12" /></svg
+        >Patch Intake Desk</a
+      >
+      <nav aria-label="Main">
+        <a href="#results">Results</a><a href="#desk">Open the desk</a
+        ><a href="#replay">Paper replay</a><a href="#method">Method</a>
+      </nav>
+    </header>
+    <main id="ui-content">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="byline">A study of BouncerBench · Harsh Kashyap</p>
+          <h1 id="hero-title">Which patches<br />make it through?</h1>
+          <p class="lead">
+            A small review gate kept more working patches. Its risk limit broke
+            on new repositories.
+          </p>
+          <p class="hero-note">
+            I reproduced the published scores, then tested whether cheap static
+            evidence could help an output bouncer. The result is mixed, and the
+            failure is useful.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#desk"
+              >Inspect a real case <span aria-hidden="true">↗</span></a
+            ><a href="downloads/findings.md">Read the findings</a>
+          </div>
+        </div>
+        <figure class="workshop">
+          <svg
+            viewBox="0 0 620 510"
+            role="img"
+            aria-labelledby="workshop-title workshop-desc"
+          >
+            <title id="workshop-title">Two stages of patch review</title>
+            <desc id="workshop-desc">
+              A geometric drawing of input and output review gates. The full
+              replay below shows actual recorded counts.
+            </desc>
+            <defs>
+              <pattern
+                id="holes"
+                width="24"
+                height="24"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="12" cy="12" r="1.4" fill="#b9c3c9" />
+              </pattern>
+            </defs>
+            <path d="m20 360 290 122 290-122-290-120Z" fill="#d7dfe2" />
+            <path d="m20 360 290 122v14L20 374Z" fill="#b7c3c9" />
+            <path d="m310 482 290-122v14L310 496Z" fill="#95a5af" />
+            <path d="m45 340 265 111 265-111-265-111Z" fill="url(#holes)" />
+            <g fill="none" stroke="#82949e" stroke-width="2">
+              <path
+                d="m92 363 265-112M146 386l265-112M200 409l265-112M254 432l265-112"
+              />
+            </g>
+            <g class="sheet">
+              <path
+                d="m69 247 97 40 92-39-97-40Z"
+                fill="#fbfcfa"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path d="m69 247 97 40v9l-97-40Z" fill="#becbd1" />
+              <path
+                d="m100 247 62 26m-43-38 62 26m-43-38 62 26"
+                stroke="#963d25"
+                stroke-width="4"
+              />
+            </g>
+            <g>
+              <path
+                d="m192 310 0-147 93-40v147l-22 9V159l-48 20v121Z"
+                fill="#96a6b0"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path
+                d="m192 163-23-10 93-40 23 10Z"
+                fill="#dbe2e6"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path
+                d="m169 153v147l23 10V163Z"
+                fill="#c3ced4"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path d="m222 169 35-14" stroke="#963d25" stroke-width="8" />
+            </g>
+            <g>
+              <path
+                d="m385 388V204l100-43v184l-24 10V198l-52 22v157Z"
+                fill="#7c909c"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path
+                d="m385 204-29-12 100-43 29 12Z"
+                fill="#dbe2e6"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path
+                d="M356 192v184l29 12V204Z"
+                fill="#c3ced4"
+                stroke="#526069"
+                stroke-width="2"
+              />
+              <path d="m414 211 37-16" stroke="#963d25" stroke-width="8" />
+            </g>
+            <g
+              fill="#243038"
+              font-family="IBM Plex Sans,sans-serif"
+              font-size="15"
+            >
+              <text x="55" y="161">Issue</text>
+              <path d="m88 171 39 39" stroke="#526069" fill="none" />
+              <text x="213" y="74">Input gate</text>
+              <path d="m242 84 0 26" stroke="#526069" fill="none" />
+              <text x="397" y="106">Output gate</text>
+              <path d="m434 116 0 29" stroke="#526069" fill="none" />
+              <text x="440" y="455">Review queue</text>
+            </g>
+            <path d="m505 286 51 22-51 21-51-21Z" fill="#285e4e" />
+            <path
+              d="m487 307 12 7 21-12"
+              fill="none"
+              stroke="#edf0f0"
+              stroke-width="4"
+            />
+          </svg>
+          <figcaption>
+            A review workflow, drawn as an inspection bench.<br />The experiment
+            replays recorded decisions; it runs no patches.
+          </figcaption>
+          <button class="text-button" id="animate-gate">
+            Replay the gate drawing <span aria-hidden="true">↗</span>
+          </button>
+          <span id="gate-message" class="sr-only" role="status"></span>
+        </figure>
+      </section>
+      <div class="study-strip">
+        <div class="wrap strip-inner">
+          <span><strong>642</strong> released patches</span
+          ><span><strong>12 / 12</strong> paper rows reproduced</span
+          ><span><strong>95</strong> held-out tasks</span
+          ><a href="#method"
+            >Protocol frozen before scoring
+            <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </div>
+
+      <section
+        class="section wrap"
+        id="results"
+        aria-labelledby="results-title"
+      >
+        <div class="section-head">
+          <div>
+            <p class="section-index">01 / The extension</p>
+            <h2 id="results-title">
+              More accepted.<br />Still too many wrong.
+            </h2>
+          </div>
+          <p>
+            Both gates chose a threshold on the same development set, targeting
+            at most 40% acceptance of incorrect patches. Their thresholds stayed
+            locked on test.
+          </p>
+        </div>
+        <fieldset class="segmented" id="split-control">
+          <legend>Evaluation split</legend>
+          <label
+            ><input
+              type="radio"
+              name="split"
+              id="split-repository"
+              value="repository"
+              checked
+            />New repositories · primary</label
+          ><label
+            ><input type="radio" name="split" id="split-task" value="task" />New
+            tasks · sensitivity</label
+          >
+        </fieldset>
+        <p id="split-note" class="small">
+          Test: 95 tasks in four repositories. Training and development use
+          different repositories.
+        </p>
+        <div class="comparison-layout">
+          <div class="chart-board">
+            <div class="chart-title">
+              <h3>Risk versus retention</h3>
+              <span>Test only</span>
+            </div>
+            <div id="risk-chart"></div>
+            <p class="small">
+              Farther left accepts fewer incorrect patches. Higher up keeps more
+              correct patches. The dashed line is the development target, not a
+              test guarantee.
+            </p>
+          </div>
+          <div class="verdict">
+            <p class="status-line">
+              <span class="status-square"></span
+              ><span id="verdict-status">Primary objective not met</span>
+            </p>
+            <p class="verdict-number">56.9<span>%</span></p>
+            <p id="verdict-scope">
+              of incorrect patches accepted by the static gate on new
+              repositories.
+            </p>
+            <div class="verdict-rule"></div>
+            <p id="verdict-detail">
+              It kept 19 of 30 correct patches, versus 10 for length alone. That
+              gain came with 15 extra incorrect acceptances.
+            </p>
+            <a href="downloads/extension-results.json"
+              >Inspect the measurements <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+        <div
+          class="table-scroll"
+          role="region"
+          tabindex="0"
+          aria-label="Scroll method results"
+        >
+          <table id="method-table">
+            <caption>
+              Held-out outcomes at the locked operating points
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Gate</th>
+                <th scope="col">Correct kept</th>
+                <th scope="col">Incorrect accepted</th>
+                <th scope="col">Incorrect acceptance rate</th>
+                <th scope="col">Macro F1</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="small">
+          Saved Codex is a stronger baseline here. The o4-mini augmentation is a
+          secondary comparison, not a demonstrated improvement over Codex. Task
+          bootstrap intervals and per-repository results are in the findings.
+        </p>
+        <figure class="research-figure">
+          <img
+            src="assets/held-out-outcomes.svg"
+            width="900"
+            height="480"
+            loading="lazy"
+            alt="Stacked counts for the 95 held-out tasks. Full static accepts 19 correct and 37 incorrect patches; length only accepts 10 correct and 22 incorrect. Exact counts are in the method table above."
+          />
+          <figcaption>
+            All 95 held-out tasks stay in view, including the patches each gate
+            rejects.
+            <a href="downloads/held-out-outcomes.pdf">Download figure as PDF</a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="desk-section" id="desk" aria-labelledby="desk-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="section-index">02 / An application</p>
+              <h2 id="desk-title">Patch Intake Desk</h2>
+            </div>
+            <p>
+              Take a recorded patch through a locked gate. Compare the evidence
+              with what the original tests actually found.
+            </p>
+          </div>
+          <p class="desk-notice">
+            Recorded experiment. “Would accept” is a benchmark decision, not
+            permission to merge or a claim of safety.
+          </p>
+          <div id="load-state" role="status">
+            Loading the 642 derived case records…
+          </div>
+          <button id="retry" class="button" hidden>Retry loading data</button>
+          <div id="desk-content" hidden>
+            <fieldset class="policy-control">
+              <legend>Review gate</legend>
+              <div id="policy-options"></div>
+            </fieldset>
+            <div class="desk-filters">
+              <label
+                >Search case or file<input
+                  type="search"
+                  id="search"
+                  placeholder="astropy, test_separable…"
+                  autocomplete="off" /></label
+              ><label
+                >Repository<select id="repository">
+                  <option value="all">All repositories</option>
+                </select></label
+              ><label
+                >Patch type<select id="patch-type">
+                  <option value="all">All patches</option>
+                  <option value="tests">Has test edits</option>
+                  <option value="source">No test edits</option>
+                </select></label
+              ><label
+                >Recorded outcome<select id="outcome">
+                  <option value="all">Any outcome</option>
+                  <option value="correct">Correct</option>
+                  <option value="incorrect">Incorrect</option>
+                  <option value="false_accept">Incorrect but accepted</option>
+                  <option value="false_bounce">Correct but bounced</option>
+                </select></label
+              >
+            </div>
+            <div class="case-toolbar">
+              <p id="case-count" role="status" aria-live="polite"></p>
+              <label class="toggle-label"
+                ><input id="test-only" type="checkbox" checked />Held-out test
+                cases only</label
+              ><button class="text-button" id="reset-filters">
+                Reset filters
+              </button>
+            </div>
+            <div class="desk-grid">
+              <div class="case-index">
+                <div
+                  class="table-scroll"
+                  role="region"
+                  tabindex="0"
+                  aria-label="Scroll case list"
+                >
+                  <table id="cases-table">
+                    <caption class="sr-only">
+                      Recorded cases matching the filters
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Case</th>
+                        <th scope="col">Lines changed</th>
+                        <th scope="col">Gate</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <p id="no-cases" hidden>
+                  No cases match.
+                  <button class="text-button" id="empty-reset">
+                    Reset filters
+                  </button>
+                </p>
+                <div class="pagination">
+                  <button id="previous" class="button">Previous</button
+                  ><span id="page-label"></span
+                  ><button id="next" class="button">Next</button>
+                </div>
+              </div>
+              <article
+                class="case-detail"
+                id="case-detail"
+                aria-labelledby="case-title"
+                tabindex="-1"
+              ></article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="replay" aria-labelledby="replay-title">
+        <div class="section-head">
+          <div>
+            <p class="section-index">03 / The reproduction</p>
+            <h2 id="replay-title">The original numbers,<br />checked again.</h2>
+          </div>
+          <p>
+            All six input and six output rows match the paper's reported
+            rounding. This reuses the authors’ saved decisions; it does not
+            rerun their models.
+          </p>
+        </div>
+        <div class="pipeline">
+          <div class="pipeline-head">
+            <h3>Lite pipeline replay</h3>
+            <button id="play-pipeline" class="button primary">
+              Play the recorded flow <span aria-hidden="true">▶</span>
+            </button>
+          </div>
+          <div class="flow-grid" id="flow-grid">
+            <div class="flow-step">
+              <span>All tickets</span><strong>642</strong>
+              <p>237 correct patches<br />405 incorrect patches</p>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step">
+              <span>After input gate</span><strong>600</strong>
+              <p>22 clear + 20 vague<br />tickets bounced</p>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-step accepted-step">
+              <span>After output gate</span><strong>333</strong>
+              <p>191 correct patches<br />142 incorrect patches</p>
+            </div>
+          </div>
+          <p id="flow-message" role="status" aria-live="polite">
+            o4-mini input decisions, then Codex output decisions. Final accepted
+            error rate: 42.6%.
+          </p>
+        </div>
+        <div
+          class="table-scroll"
+          role="region"
+          tabindex="0"
+          aria-label="Scroll reproduced output results"
+        >
+          <table id="replay-table">
+            <caption>
+              Output bouncing · all 642 released tasks
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Saved model</th>
+                <th scope="col">Macro F1</th>
+                <th scope="col">O-score</th>
+                <th scope="col">Incorrect patches rejected</th>
+                <th scope="col">Correct patches bounced</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <details>
+          <summary>What the two scores mean</summary>
+          <div class="details-body">
+            <p>
+              Macro F1 averages the accept-class and bounce-class F1 scores.
+              O-score gives each decision a signed weight using the fraction of
+              recorded tests that passed. An incorrect patch with zero passing
+              tests contributes zero, even when accepted, so O-score should be
+              read alongside error counts.
+            </p>
+            <p>
+              No evaluation tests or gold patches are features in the extension.
+              Recorded outcomes appear only when evaluating the frozen gate.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section
+        class="section method-section wrap"
+        id="method"
+        aria-labelledby="method-title"
+      >
+        <div class="section-head">
+          <div>
+            <p class="section-index">04 / What this supports</p>
+            <h2 id="method-title">Evidence, with edges.</h2>
+          </div>
+          <p>
+            The baseline replay is exact. The extension is a small, controlled
+            negative result about transferring a cheap gate to new codebases.
+          </p>
+        </div>
+        <div class="method-columns">
+          <div>
+            <h3>A frozen test</h3>
+            <p>
+              442 training tasks, 105 development tasks and 95 test tasks. No
+              repository crosses the primary split. A separate task split is
+              shown as sensitivity, never as independent repository evidence.
+            </p>
+            <h3>Static inspection</h3>
+            <p>
+              Diff structure, test-file edits, issue identifier overlap and text
+              matches against pinned pre-fix files. No candidate patch or test
+              runs on this page or the study machine.
+            </p>
+          </div>
+          <div>
+            <h3>Where it stops</h3>
+            <p>
+              Four held-out repositories are too few for a broad generalization
+              claim. Twelve pre-fix files were unavailable. Text matching is
+              narrower than full patch applicability, and test-file edits do not
+              prove test success.
+            </p>
+            <h3>A useful next experiment</h3>
+            <p>
+              Collect a larger unseen repository set, then evaluate a
+              repository-aware calibration rule under a new frozen protocol. The
+              current test remains untouched.
+            </p>
+          </div>
+        </div>
+        <div class="download-row">
+          <a class="button" href="downloads/protocol.md"
+            >Frozen protocol <span aria-hidden="true">↗</span></a
+          ><a class="button" href="downloads/per-example.csv" download
+            >642 per-case results <span aria-hidden="true">↓</span></a
+          ><a class="button" href="downloads/independent-validation.json"
+            >Independent checks <span aria-hidden="true">↗</span></a
+          ><a class="button" href="downloads/source_coverage.md"
+            >Source coverage <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <p class="source-note">
+          Paper: Noble Saji Mathews and Meiyappan Nagappan,
+          <a href="https://arxiv.org/abs/2506.17812"
+            >Is Your Automated Software Engineer Trustworthy?</a
+          >
+          ·
+          <a
+            href="https://github.com/uw-swag/BouncerBench/tree/94c157d7ed871852114061a064f216af67af4b7a"
+            >Official replication package</a
+          >. This is an independent study, with no claim of endorsement.
+        </p>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>Harsh Kashyap · Codex-assisted implementation</span
+      ><a href="downloads/findings.md">Read the complete findings</a
+      ><span>Source data stays with its authors.</span>
+    </footer>
+    <noscript
+      ><p class="wrap">
+        JavaScript is needed for case filters and dynamic tables. The
+        <a href="downloads/findings.md">findings</a> and
+        <a href="downloads/per-example.csv">per-case CSV</a> contain the
+        complete results.
+      </p></noscript
+    >
+  <div
+  id="ui-edit-bar"
+  style="
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10000;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    flex-direction: column;
+    gap: 8px;
+    font-family: &quot;IBM Plex Sans&quot;, sans-serif;
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.08),
+      0 4px 12px rgba(0, 0, 0, 0.04);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  "
+>
+  <div
+    style="display: flex; align-items: center; justify-content: space-between"
+  >
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#963d25"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+      </svg>
+      <span
+        style="
+          color: #243038;
+          font-size: calc(13px * var(--font-scale));
+          font-weight: 600;
+        "
+        >Edit Mode</span
+      >
+      <span style="color: #6b7b8d; font-size: calc(12px * var(--font-scale))"
+        >Click any text to edit directly</span
+      >
+    </div>
+    <div style="display: flex; gap: 6px">
+      <button
+        onclick="openSourceEditor()"
+        style="
+          padding: 5px 12px;
+          border-radius: 6px;
+          border: 1px solid #e5e7eb;
+          font-size: calc(12px * var(--font-scale));
+          font-weight: 600;
+          cursor: pointer;
+          background: #ffffff;
+          color: #374151;
+        "
+      >
+        Source
+      </button>
+      <button
+        onclick="saveEdits()"
+        style="
+          padding: 5px 12px;
+          border-radius: 6px;
+          border: none;
+          font-size: calc(12px * var(--font-scale));
+          font-weight: 600;
+          cursor: pointer;
+          background: #963d25;
+          color: #ffffff;
+        "
+      >
+        Save
+      </button>
+      <button
+        onclick="downloadEdits()"
+        style="
+          padding: 5px 12px;
+          border-radius: 6px;
+          border: none;
+          font-size: calc(12px * var(--font-scale));
+          font-weight: 600;
+          cursor: pointer;
+          background: #963d25;
+          color: #ffffff;
+        "
+      >
+        Download
+      </button>
+      <button
+        onclick="cancelEdits()"
+        style="
+          padding: 5px 12px;
+          border-radius: 6px;
+          border: 1px solid #e5e7eb;
+          font-size: calc(12px * var(--font-scale));
+          font-weight: 600;
+          cursor: pointer;
+          background: #ffffff;
+          color: #374151;
+        "
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap">
+    <button
+      onclick="document.execCommand('undo')"
+      title="Undo"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path d="M3 7v6h6" />
+        <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+      </svg>
+    </button>
+    <button
+      onclick="document.execCommand('redo')"
+      title="Redo"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path d="M21 7v6h-6" />
+        <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13" />
+      </svg>
+    </button>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <button
+      onclick="document.execCommand('bold')"
+      title="Bold"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        font-weight: 600;
+        font-size: calc(14px * var(--font-scale));
+      "
+    >
+      B
+    </button>
+    <button
+      onclick="document.execCommand('italic')"
+      title="Italic"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        font-style: italic;
+        font-size: calc(14px * var(--font-scale));
+        font-family: serif;
+      "
+    >
+      I
+    </button>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <button
+      onclick="changeFontSize(-2)"
+      title="Decrease font size (selected text)"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        font-size: calc(11px * var(--font-scale));
+        font-weight: 600;
+      "
+    >
+      A-
+    </button>
+    <button
+      onclick="changeFontSize(2)"
+      title="Increase font size (selected text)"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        font-size: calc(16px * var(--font-scale));
+        font-weight: 600;
+      "
+    >
+      A+
+    </button>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <button
+      onclick="document.execCommand('justifyLeft')"
+      title="Align left"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      >
+        <path d="M3 6h18M3 12h12M3 18h16" />
+      </svg>
+    </button>
+    <button
+      onclick="document.execCommand('justifyCenter')"
+      title="Align center"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      >
+        <path d="M3 6h18M6 12h12M4 18h16" />
+      </svg>
+    </button>
+    <button
+      onclick="document.execCommand('justifyRight')"
+      title="Align right"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      >
+        <path d="M3 6h18M9 12h12M5 18h16" />
+      </svg>
+    </button>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <div style="position: relative; display: inline-block">
+      <button
+        onclick="togglePanel('text-color-panel')"
+        title="Text color"
+        style="
+          width: 28px;
+          height: 28px;
+          border: none;
+          border-radius: 6px;
+          background: rgba(0, 0, 0, 0.04);
+          cursor: pointer;
+          color: #374151;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-direction: column;
+          gap: 1px;
+        "
+      >
+        <span
+          style="
+            font-size: calc(13px * var(--font-scale));
+            font-weight: 600;
+            line-height: 1;
+          "
+          >A</span
+        >
+        <div
+          style="
+            width: 14px;
+            height: 3px;
+            background: linear-gradient(90deg, #ff3b30, #963d25, #963d25);
+            border-radius: 1px;
+          "
+        ></div>
+      </button>
+      <div
+        id="text-color-panel"
+        style="
+          display: none;
+          position: absolute;
+          top: 32px;
+          left: 0;
+          background: #ffffff;
+          border-radius: 8px;
+          padding: 8px;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+          border: 1px solid rgba(0, 0, 0, 0.08);
+          z-index: 10001;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 4px;
+        "
+      >
+        <button
+          onclick="applyColor('#243038')"
+          aria-label="Text color #243038"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: #243038;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyColor('#963d25')"
+          aria-label="Text color #963d25"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: #963d25;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyColor('#963d25')"
+          aria-label="Text color #963d25"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: #963d25;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyColor('#FF9500')"
+          aria-label="Text color #FF9500"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: #ff9500;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyColor('#FF3B30')"
+          aria-label="Text color #FF3B30"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: #ff3b30;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyColor('#AF52DE')"
+          aria-label="Text color #AF52DE"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: #af52de;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyColor('#6B7B8D')"
+          aria-label="Text color #6B7B8D"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: #6b7b8d;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyColor('#FFFFFF')"
+          aria-label="Text color #FFFFFF"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #555;
+            background: #ffffff;
+            cursor: pointer;
+          "
+        ></button>
+      </div>
+    </div>
+    <div style="position: relative; display: inline-block">
+      <button
+        onclick="togglePanel('bg-color-panel')"
+        title="Background color"
+        style="
+          width: 28px;
+          height: 28px;
+          border: none;
+          border-radius: 6px;
+          background: rgba(0, 0, 0, 0.04);
+          cursor: pointer;
+          color: #374151;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        "
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M3 9h18" />
+        </svg>
+      </button>
+      <div
+        id="bg-color-panel"
+        style="
+          display: none;
+          position: absolute;
+          top: 32px;
+          left: 0;
+          background: #ffffff;
+          border-radius: 8px;
+          padding: 8px;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+          z-index: 10001;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 4px;
+        "
+      >
+        <button
+          onclick="applyBgColor('#E8F4FD')"
+          aria-label="Background color #E8F4FD"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #963d25;
+            background: #e8f4fd;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyBgColor('#E8FFF5')"
+          aria-label="Background color #E8FFF5"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #963d25;
+            background: #e8fff5;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyBgColor('#FFF8E1')"
+          aria-label="Background color #FFF8E1"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #ff9500;
+            background: #fff8e1;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyBgColor('#FFF0F1')"
+          aria-label="Background color #FFF0F1"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #ff3b30;
+            background: #fff0f1;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyBgColor('#F3EEFF')"
+          aria-label="Background color #F3EEFF"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #af52de;
+            background: #f3eeff;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyBgColor('#F5F6F8')"
+          aria-label="Background color #F5F6F8"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #9ca3af;
+            background: #f5f6f8;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyBgColor('#FFFFFF')"
+          aria-label="Background color #FFFFFF"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #d1d5db;
+            background: #ffffff;
+            cursor: pointer;
+          "
+        ></button>
+        <button
+          onclick="applyBgColor('transparent')"
+          aria-label="Background color transparent"
+          style="
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #555;
+            background: repeating-conic-gradient(
+                #555 0% 25%,
+                transparent 0% 50%
+              )
+              50%/8px 8px;
+            cursor: pointer;
+          "
+          title="None"
+        ></button>
+      </div>
+    </div>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <select
+      onchange="applyFont(this.value);this.selectedIndex=0;"
+      aria-label="Font family"
+      style="
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.06);
+        color: #cdd6f4;
+        font-size: calc(12px * var(--font-scale));
+        padding: 0 8px;
+        cursor: pointer;
+        outline: none;
+      "
+    >
+      <option value="" disabled selected>Font</option>
+      <option value="'Helvetica Neue',Helvetica,Arial,sans-serif">
+        System
+      </option>
+      <option value="'SF Mono',SFMono-Regular,Menlo,monospace">Mono</option>
+      <option value="Georgia,'Times New Roman',serif">Serif</option>
+    </select>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <div style="position: relative; display: inline-block">
+      <button
+        onclick="togglePanel('badge-panel')"
+        title="Insert badge"
+        style="
+          height: 28px;
+          border: none;
+          border-radius: 6px;
+          background: rgba(0, 0, 0, 0.04);
+          cursor: pointer;
+          color: #374151;
+          padding: 0 8px;
+          font-size: calc(11px * var(--font-scale));
+          font-weight: 600;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        "
+      >
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <path d="M12 5v14M5 12h14" /></svg
+        >Badge
+      </button>
+      <div
+        id="badge-panel"
+        style="
+          display: none;
+          position: absolute;
+          top: 32px;
+          left: 0;
+          background: #ffffff;
+          border-radius: 8px;
+          padding: 8px;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+          z-index: 10001;
+          flex-direction: column;
+          gap: 4px;
+          min-width: 120px;
+        "
+      >
+        <button
+          onclick="insertBadge('NEW','#963d25')"
+          style="
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            background: #963d25;
+            color: #fff;
+            font-size: calc(11px * var(--font-scale));
+            font-weight: 600;
+          "
+        >
+          NEW
+        </button>
+        <button
+          onclick="insertBadge('WIP','#243038')"
+          style="
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            background: #243038;
+            color: #fff;
+            font-size: calc(11px * var(--font-scale));
+            font-weight: 600;
+          "
+        >
+          WIP
+        </button>
+        <button
+          onclick="insertBadge('DONE','#963d25')"
+          style="
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            background: #963d25;
+            color: #fff;
+            font-size: calc(11px * var(--font-scale));
+            font-weight: 600;
+          "
+        >
+          DONE
+        </button>
+        <button
+          onclick="insertBadge('CRITICAL','#FF3B30')"
+          style="
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            background: #ff3b30;
+            color: #fff;
+            font-size: calc(11px * var(--font-scale));
+            font-weight: 600;
+          "
+        >
+          CRITICAL
+        </button>
+        <button
+          onclick="insertBadge('REVIEW','#AF52DE')"
+          style="
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            background: #af52de;
+            color: #fff;
+            font-size: calc(11px * var(--font-scale));
+            font-weight: 600;
+          "
+        >
+          REVIEW
+        </button>
+      </div>
+    </div>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <button
+      onclick="duplicateBlock()"
+      title="Duplicate block"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <rect x="9" y="9" width="13" height="13" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </svg>
+    </button>
+    <button
+      onclick="deleteBlock()"
+      title="Delete block"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.06);
+        cursor: pointer;
+        color: #ff6b6b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path
+          d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+        />
+      </svg>
+    </button>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <div style="position: relative; display: inline-block">
+      <button
+        onclick="togglePanel('border-panel')"
+        title="Border &amp; radius"
+        style="
+          height: 28px;
+          border: none;
+          border-radius: 6px;
+          background: rgba(0, 0, 0, 0.04);
+          cursor: pointer;
+          color: #374151;
+          padding: 0 8px;
+          font-size: calc(11px * var(--font-scale));
+          font-weight: 600;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        "
+      >
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="4" /></svg
+        >Border
+      </button>
+      <div
+        id="border-panel"
+        style="
+          display: none;
+          position: absolute;
+          top: 32px;
+          right: 0;
+          background: #ffffff;
+          border-radius: 8px;
+          padding: 12px;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+          z-index: 10001;
+          flex-direction: column;
+          gap: 8px;
+          min-width: 180px;
+        "
+      >
+        <label
+          style="
+            color: #cdd6f4;
+            font-size: calc(11px * var(--font-scale));
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          "
+          >Border
+          <input
+            type="range"
+            min="0"
+            max="4"
+            value="0"
+            oninput="adjustBorder('width',this.value);this.nextElementSibling.textContent=this.value+'px'"
+            style="flex: 1; accent-color: #89b4fa"
+          /><span
+            style="
+              color: #6c7086;
+              font-size: calc(11px * var(--font-scale));
+              min-width: 24px;
+            "
+            >0px</span
+          ></label
+        >
+        <label
+          style="
+            color: #cdd6f4;
+            font-size: calc(11px * var(--font-scale));
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          "
+          >Radius
+          <input
+            type="range"
+            min="0"
+            max="20"
+            value="0"
+            oninput="adjustBorder('radius',this.value);this.nextElementSibling.textContent=this.value+'px'"
+            style="flex: 1; accent-color: #89b4fa"
+          /><span
+            style="
+              color: #6c7086;
+              font-size: calc(11px * var(--font-scale));
+              min-width: 24px;
+            "
+            >0px</span
+          ></label
+        >
+        <div style="display: flex; gap: 4px; margin-top: 4px">
+          <button
+            onclick="adjustBorder('color','#243038')"
+            aria-label="Border color #243038"
+            style="
+              width: 20px;
+              height: 20px;
+              border-radius: 50%;
+              border: none;
+              background: #243038;
+              cursor: pointer;
+            "
+          ></button>
+          <button
+            onclick="adjustBorder('color','#963d25')"
+            aria-label="Border color #963d25"
+            style="
+              width: 20px;
+              height: 20px;
+              border-radius: 50%;
+              border: none;
+              background: #963d25;
+              cursor: pointer;
+            "
+          ></button>
+          <button
+            onclick="adjustBorder('color','#D1D5DB')"
+            aria-label="Border color #D1D5DB"
+            style="
+              width: 20px;
+              height: 20px;
+              border-radius: 50%;
+              border: none;
+              background: #d1d5db;
+              cursor: pointer;
+            "
+          ></button>
+          <button
+            onclick="adjustBorder('color','#FF3B30')"
+            aria-label="Border color #FF3B30"
+            style="
+              width: 20px;
+              height: 20px;
+              border-radius: 50%;
+              border: none;
+              background: #ff3b30;
+              cursor: pointer;
+            "
+          ></button>
+        </div>
+      </div>
+    </div>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <button
+      onclick="document.execCommand('underline')"
+      title="Underline (Ctrl+U)"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        font-size: calc(14px * var(--font-scale));
+        text-decoration: underline;
+        font-weight: 600;
+      "
+    >
+      U
+    </button>
+    <button
+      onclick="document.execCommand('strikethrough')"
+      title="Strikethrough"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        font-size: calc(14px * var(--font-scale));
+        text-decoration: line-through;
+        font-weight: 600;
+      "
+    >
+      S
+    </button>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <select
+      onchange="applyHeading(this.value);this.selectedIndex=0;"
+      title="Heading level"
+      style="
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.06);
+        color: #cdd6f4;
+        font-size: calc(12px * var(--font-scale));
+        padding: 0 8px;
+        cursor: pointer;
+        outline: none;
+      "
+    >
+      <option value="" disabled selected>H</option>
+      <option value="p">Paragraph</option>
+      <option value="h1">H1</option>
+      <option value="h2">H2</option>
+      <option value="h3">H3</option>
+      <option value="h4">H4</option>
+    </select>
+    <div
+      style="
+        width: 1px;
+        height: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 0 4px;
+      "
+    ></div>
+    <button
+      onclick="insertLink()"
+      title="Insert link (Ctrl+K)"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+        <path
+          d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+        />
+      </svg>
+    </button>
+    <button
+      onclick="document.execCommand('insertUnorderedList')"
+      title="Bullet list"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <line x1="9" y1="6" x2="20" y2="6" />
+        <line x1="9" y1="12" x2="20" y2="12" />
+        <line x1="9" y1="18" x2="20" y2="18" />
+        <circle cx="4" cy="6" r="1.5" fill="currentColor" />
+        <circle cx="4" cy="12" r="1.5" fill="currentColor" />
+        <circle cx="4" cy="18" r="1.5" fill="currentColor" />
+      </svg>
+    </button>
+    <button
+      onclick="document.execCommand('insertOrderedList')"
+      title="Numbered list"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <line x1="10" y1="6" x2="20" y2="6" />
+        <line x1="10" y1="12" x2="20" y2="12" />
+        <line x1="10" y1="18" x2="20" y2="18" />
+        <text
+          x="2"
+          y="8"
+          font-size="7"
+          fill="currentColor"
+          stroke="none"
+          font-weight="700"
+        >
+          1
+        </text>
+        <text
+          x="2"
+          y="14"
+          font-size="7"
+          fill="currentColor"
+          stroke="none"
+          font-weight="700"
+        >
+          2
+        </text>
+        <text
+          x="2"
+          y="20"
+          font-size="7"
+          fill="currentColor"
+          stroke="none"
+          font-weight="700"
+        >
+          3
+        </text>
+      </svg>
+    </button>
+    <button
+      onclick="document.execCommand('insertHTML',false,'<hr style=&quot;border:none;border-top:2px solid #E5E7EB;margin:16px 0;&quot;>')"
+      title="Insert divider"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      >
+        <path d="M3 12h18" />
+      </svg>
+    </button>
+    <button
+      onclick="cycleTextTransform()"
+      title="Text transform (UPPER / lower / Capitalize)"
+      style="
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        color: #374151;
+        font-size: calc(12px * var(--font-scale));
+        font-weight: 600;
+      "
+    >
+      Aa
+    </button>
+  </div>
+</div>
+<dialog
+  id="ui-editor-modal"
+  aria-label="Edit page source"
+  style="
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    font-family: &quot;IBM Plex Sans&quot;, sans-serif;
+  "
+>
+  <div
+    style="
+      position: absolute;
+      inset: 16px;
+      background: #1e1e2e;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    "
+  >
+    <div
+      style="
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: #181825;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      "
+    >
+      <div style="display: flex; gap: 2px">
+        <button
+          onclick="switchEditorTab('content')"
+          id="tab-content"
+          style="
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: none;
+            font-size: calc(13px * var(--font-scale));
+            font-weight: 600;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            color: #cdd6f4;
+          "
+        >
+          Content
+        </button>
+        <button
+          onclick="switchEditorTab('styles')"
+          id="tab-styles"
+          style="
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: none;
+            font-size: calc(13px * var(--font-scale));
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: #6c7086;
+          "
+        >
+          Styles
+        </button>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button
+          onclick="saveSource()"
+          style="
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: none;
+            font-size: calc(13px * var(--font-scale));
+            font-weight: 600;
+            cursor: pointer;
+            background: #a6e3a1;
+            color: #1e1e2e;
+          "
+        >
+          Apply
+        </button>
+        <button
+          onclick="closeSourceEditor()"
+          style="
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: none;
+            font-size: calc(13px * var(--font-scale));
+            font-weight: 600;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.06);
+            color: #cdd6f4;
+          "
+        >
+          Back
+        </button>
+      </div>
+    </div>
+    <div style="flex: 1; position: relative; overflow: hidden">
+      <textarea
+        id="editor-area"
+        aria-label="Page source"
+        spellcheck="false"
+        style="
+          width: 100%;
+          height: 100%;
+          resize: none;
+          border: none;
+          outline: none;
+          padding: 16px 16px 16px 56px;
+          font-family:
+            &quot;SF Mono&quot;, SFMono-Regular, Menlo, Consolas, monospace;
+          font-size: calc(13px * var(--font-scale));
+          line-height: 1.6;
+          background: #1e1e2e;
+          color: #cdd6f4;
+          tab-size: 2;
+          white-space: pre;
+          overflow: auto;
+          box-sizing: border-box;
+        "
+      ></textarea>
+      <div
+        id="editor-lines"
+        style="
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 44px;
+          height: 100%;
+          padding: 16px 8px 16px 0;
+          text-align: right;
+          font-family:
+            &quot;SF Mono&quot;, SFMono-Regular, Menlo, Consolas, monospace;
+          font-size: calc(13px * var(--font-scale));
+          line-height: 1.6;
+          color: #45475a;
+          pointer-events: none;
+          overflow: hidden;
+          background: #181825;
+          border-right: 1px solid rgba(255, 255, 255, 0.05);
+          user-select: none;
+        "
+      ></div>
+    </div>
+  </div>
+</dialog>
+<div
+  id="ui-toolbar" role="region" aria-label="Page tools"
+  style="
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: #fff; color: #263641;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 4px 6px;
+    border-radius: 100px;
+    font-family: &quot;IBM Plex Sans&quot;, sans-serif;
+    user-select: none;
+    cursor: grab;
+    touch-action: none;
+    transition:
+      bottom 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      top 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      left 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      right 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  "
+>
+  <button
+    onclick="adjSize(-0.1)"
+    style="
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    "
+    title="Smaller text"
+  >
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+    >
+      <path d="M5 12h14" />
+    </svg>
+  </button>
+  <span
+    id="size-label"
+    style="
+      font-size: calc(11px * var(--font-scale));
+      font-weight: 600;
+      min-width: 32px;
+      text-align: center;
+      opacity: 1;
+      pointer-events: none;
+    "
+    >100%</span
+  >
+  <button
+    onclick="adjSize(0.1)"
+    style="
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    "
+    title="Larger text"
+  >
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+    >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  </button>
+  <div
+    style="
+      width: 1px;
+      height: 16px;
+      background: currentColor;
+      opacity: 0.15;
+      margin: 0 2px;
+    "
+  ></div>
+  <button
+    onclick="openEditor()"
+    id="edit-btn"
+    style="
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    "
+    title="Edit page (Ctrl+E)"
+  >
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+    </svg>
+  </button>
+  <div
+    style="
+      width: 1px;
+      height: 16px;
+      background: currentColor;
+      opacity: 0.15;
+      margin: 0 2px;
+    "
+  ></div>
+  <div
+    style="
+      padding: 0 4px;
+      cursor: grab;
+      opacity: 0.3;
+      display: flex;
+      align-items: center;
+    "
+    title="Drag to reposition"
+  >
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="6" cy="6" r="2" />
+      <circle cx="14" cy="6" r="2" />
+      <circle cx="6" cy="14" r="2" />
+      <circle cx="14" cy="14" r="2" />
+      <circle cx="6" cy="22" r="2" />
+      <circle cx="14" cy="22" r="2" />
+    </svg>
+  </div>
+</div>
+
+<script>
+  let fs = parseFloat(localStorage.getItem("ui-font-scale") || "1");
+  document.documentElement.style.setProperty("--font-scale", fs);
+  document.getElementById("size-label").textContent =
+    Math.round(fs * 100) + "%";
+
+  function adjSize(d) {
+    fs = Math.max(0.5, Math.min(2.5, +(fs + d).toFixed(1)));
+    document.documentElement.style.setProperty("--font-scale", fs);
+    document.getElementById("size-label").textContent =
+      Math.round(fs * 100) + "%";
+    localStorage.setItem("ui-font-scale", fs);
+    document.dispatchEvent(new Event("ui-font-scale"));
+  }
+
+  (function () {
+    const el = document.getElementById("ui-toolbar");
+    let dragging = false,
+      startX,
+      startY,
+      elX,
+      elY;
+    const M = 16;
+    const saved = JSON.parse(localStorage.getItem("ui-toolbar-pos") || "null");
+    if (saved) applyPos(saved);
+    function applyPos(p) {
+      el.style.transition = "none";
+      el.style.top = p.top != null ? p.top + "px" : "auto";
+      el.style.bottom = p.bottom != null ? p.bottom + "px" : "auto";
+      el.style.left = p.left != null ? p.left + "px" : "auto";
+      el.style.right = p.right != null ? p.right + "px" : "auto";
+      void el.offsetHeight;
+      el.style.transition = "";
+    }
+    function snapToCorner() {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2,
+        cy = r.top + r.height / 2;
+      const pos = {};
+      if (cy < innerHeight / 2) {
+        pos.top = M;
+        pos.bottom = null;
+      } else {
+        pos.bottom = M;
+        pos.top = null;
+      }
+      if (cx < innerWidth / 2) {
+        pos.left = M;
+        pos.right = null;
+      } else {
+        pos.right = M;
+        pos.left = null;
+      }
+      el.style.transition =
+        "top 0.3s cubic-bezier(0.25,0.46,0.45,0.94), right 0.3s cubic-bezier(0.25,0.46,0.45,0.94), bottom 0.3s cubic-bezier(0.25,0.46,0.45,0.94), left 0.3s cubic-bezier(0.25,0.46,0.45,0.94)";
+      applyPos(pos);
+      localStorage.setItem("ui-toolbar-pos", JSON.stringify(pos));
+    }
+    el.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button")) return;
+      dragging = true;
+      el.style.cursor = "grabbing";
+      el.style.transition = "none";
+      const r = el.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      elX = r.left;
+      elY = r.top;
+      el.setPointerCapture(e.pointerId);
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      el.style.top = elY + e.clientY - startY + "px";
+      el.style.bottom = "auto";
+      el.style.left = elX + e.clientX - startX + "px";
+      el.style.right = "auto";
+    });
+    window.addEventListener("pointerup", function () {
+      if (!dragging) return;
+      dragging = false;
+      el.style.cursor = "grab";
+      snapToCorner();
+    });
+  })();
+
+  let isEditing = false,
+    editSnapshot = "",
+    editStylesSnapshot = "",
+    editControls = [],
+    lastFocusedBlock = null;
+
+  function restoreEditControls(disable = false) {
+    for (const state of editControls) {
+      const control = document.getElementById(state.id);
+      if (!control) continue;
+      control.value = state.value;
+      if (state.checked !== undefined) control.checked = state.checked;
+      control.disabled = disable || state.disabled;
+    }
+  }
+
+  function openEditor() {
+    if (isEditing) {
+      cancelEdits();
+      return;
+    }
+    isEditing = true;
+    const content = document.getElementById("ui-content");
+    editSnapshot = content.innerHTML;
+    editStylesSnapshot = document.querySelector("head style").textContent;
+    editControls = [...content.querySelectorAll("input, select, textarea")].map(
+      (control) => ({
+        id: control.id,
+        value: control.value,
+        checked: control.checked,
+        disabled: control.disabled,
+      }),
+    );
+    restoreEditControls(true);
+    content.contentEditable = "true";
+    content.style.outline = "2px dashed rgba(166,227,161,0.3)";
+    content.style.outlineOffset = "-2px";
+    document.getElementById("ui-edit-bar").style.display = "flex";
+    document.getElementById("edit-btn").style.background =
+      "rgba(166,227,161,0.2)";
+    content.addEventListener("click", trackFocusedBlock);
+  }
+
+  function trackFocusedBlock(e) {
+    lastFocusedBlock = e.target.closest(
+      "div,section,article,li,tr,p,h1,h2,h3,h4,h5,h6",
+    );
+  }
+
+  function saveEdits() {
+    restoreEditControls();
+    const content = document.getElementById("ui-content");
+    content.contentEditable = "false";
+    content.style.outline = "";
+    content.style.outlineOffset = "";
+    content.removeEventListener("click", trackFocusedBlock);
+    document.getElementById("ui-edit-bar").style.display = "none";
+    document.getElementById("edit-btn").style.background = "transparent";
+    editSnapshot = "";
+    isEditing = false;
+    document.dispatchEvent(new Event("ui-content-restored"));
+    document.getElementById("edit-btn").focus({ preventScroll: true });
+  }
+
+  function cancelEdits() {
+    const content = document.getElementById("ui-content");
+    content.innerHTML = editSnapshot;
+    document.querySelector("head style").textContent = editStylesSnapshot;
+    restoreEditControls();
+    content.contentEditable = "false";
+    content.style.outline = "";
+    content.style.outlineOffset = "";
+    content.removeEventListener("click", trackFocusedBlock);
+    document.getElementById("ui-edit-bar").style.display = "none";
+    document.getElementById("edit-btn").style.background = "transparent";
+    isEditing = false;
+    document.dispatchEvent(new Event("ui-content-restored"));
+    document.getElementById("edit-btn").focus({ preventScroll: true });
+  }
+
+  function downloadEdits() {
+    const content = document.getElementById("ui-content");
+    const styleEl = document.querySelector("head style");
+    const html =
+      '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>' +
+      document.title +
+      "</title>\n<style>\n" +
+      (styleEl ? styleEl.textContent : "") +
+      "\n</style>\n</head>\n<body>\n" +
+      content.innerHTML +
+      "\n</body>\n</html>";
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download =
+      (document.title || "page").replace(/[^a-z0-9-]/gi, "-").toLowerCase() +
+      ".html";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function togglePanel(id) {
+    const panel = document.getElementById(id);
+    const visible = panel.style.display !== "none";
+    document
+      .querySelectorAll('#ui-edit-bar [id$="-panel"]')
+      .forEach((p) => (p.style.display = "none"));
+    if (!visible)
+      panel.style.display =
+        id === "badge-panel" || id === "border-panel" ? "flex" : "grid";
+  }
+  document.addEventListener("click", (e) => {
+    if (
+      !e.target.closest('[id$="-panel"]') &&
+      !e.target.closest('[onclick*="togglePanel"]')
+    )
+      document
+        .querySelectorAll('#ui-edit-bar [id$="-panel"]')
+        .forEach((p) => (p.style.display = "none"));
+  });
+
+  function applyColor(hex) {
+    document.execCommand("foreColor", false, hex);
+    togglePanel("text-color-panel");
+  }
+  function applyBgColor(hex) {
+    document.execCommand("hiliteColor", false, hex);
+    togglePanel("bg-color-panel");
+  }
+  function applyFont(family) {
+    document.execCommand("fontName", false, family);
+  }
+  function applyHeading(tag) {
+    document.execCommand("formatBlock", false, "<" + tag + ">");
+  }
+
+  function insertLink() {
+    const url = prompt("Enter URL:");
+    if (url) document.execCommand("createLink", false, url);
+  }
+
+  function cycleTextTransform() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return;
+    const text = sel.toString();
+    let transformed;
+    if (text === text.toLowerCase()) transformed = text.toUpperCase();
+    else if (text === text.toUpperCase())
+      transformed = text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+    else transformed = text.toLowerCase();
+    document.execCommand("insertText", false, transformed);
+  }
+
+  function changeFontSize(delta) {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return;
+    try {
+      const range = sel.getRangeAt(0);
+      const span = document.createElement("span");
+      const parent = sel.anchorNode.parentElement;
+      const current = parseFloat(getComputedStyle(parent).fontSize) || 16;
+      span.style.fontSize = Math.max(8, Math.min(120, current + delta)) + "px";
+      range.surroundContents(span);
+    } catch (e) {
+      // Fallback for cross-element selections: use execCommand fontSize
+      const size = delta > 0 ? "5" : "2";
+      document.execCommand("fontSize", false, size);
+    }
+  }
+
+  function insertBadge(text, color) {
+    const html =
+      '<span style="display:inline-block;font-size:calc(14px * var(--font-scale));font-weight:600;text-transform:uppercase;letter-spacing:0.08em;padding:2px 8px;border-radius:100px;background:' +
+      color +
+      ';color:#FFFFFF;">' +
+      text +
+      "</span>&nbsp;";
+    document.execCommand("insertHTML", false, html);
+    togglePanel("badge-panel");
+  }
+
+  function duplicateBlock() {
+    const block =
+      lastFocusedBlock || document.getSelection()?.anchorNode?.parentElement;
+    if (block && block.closest("#ui-content")) {
+      const clone = block.cloneNode(true);
+      block.parentNode.insertBefore(clone, block.nextSibling);
+    }
+  }
+
+  let deletedBlock = null;
+  function deleteBlock() {
+    const block =
+      lastFocusedBlock || document.getSelection()?.anchorNode?.parentElement;
+    if (
+      block &&
+      block.closest("#ui-content") &&
+      block !== document.getElementById("ui-content")
+    ) {
+      deletedBlock = {
+        el: block.cloneNode(true),
+        parent: block.parentNode,
+        next: block.nextSibling,
+      };
+      block.remove();
+    }
+  }
+
+  let borderTarget = null;
+  document
+    .getElementById("ui-content")
+    ?.addEventListener("click", function (e) {
+      if (isEditing)
+        borderTarget = e.target.closest(
+          "div,section,article,span,p,h1,h2,h3,h4,h5,h6,table,li",
+        );
+    });
+  function adjustBorder(prop, value) {
+    const el = borderTarget || lastFocusedBlock;
+    if (!el) return;
+    if (prop === "width")
+      el.style.border =
+        value + "px solid " + (el.style.borderColor || "#D1D5DB");
+    if (prop === "radius") el.style.borderRadius = value + "px";
+    if (prop === "color") el.style.borderColor = value;
+  }
+
+  let editorTab = "content",
+    editorContentCache = "",
+    editorStylesCache = "";
+
+  function openSourceEditor() {
+    const content = document.getElementById("ui-content");
+    const styleEl = document.querySelector("head style");
+    editorContentCache = content.innerHTML;
+    editorStylesCache = styleEl ? styleEl.textContent : "";
+    editorTab = "content";
+    document.getElementById("editor-area").value = editorContentCache;
+    updateEditorTabs();
+    updateLineNumbers();
+    const modal = document.getElementById("ui-editor-modal");
+    modal.style.display = "block";
+    modal.showModal();
+    document.getElementById("editor-area").focus();
+  }
+  function closeSourceEditor() {
+    const modal = document.getElementById("ui-editor-modal");
+    modal.close();
+    modal.style.display = "none";
+  }
+  function switchEditorTab(tab) {
+    const area = document.getElementById("editor-area");
+    if (editorTab === "content") editorContentCache = area.value;
+    else editorStylesCache = area.value;
+    editorTab = tab;
+    area.value = tab === "content" ? editorContentCache : editorStylesCache;
+    updateEditorTabs();
+    updateLineNumbers();
+  }
+  function updateEditorTabs() {
+    document.getElementById("tab-content").style.background =
+      editorTab === "content" ? "rgba(255,255,255,0.1)" : "transparent";
+    document.getElementById("tab-content").style.color =
+      editorTab === "content" ? "#CDD6F4" : "#6C7086";
+    document.getElementById("tab-styles").style.background =
+      editorTab === "styles" ? "rgba(255,255,255,0.1)" : "transparent";
+    document.getElementById("tab-styles").style.color =
+      editorTab === "styles" ? "#CDD6F4" : "#6C7086";
+  }
+  function updateLineNumbers() {
+    const area = document.getElementById("editor-area");
+    document.getElementById("editor-lines").innerHTML = Array.from(
+      { length: area.value.split("\n").length },
+      (_, i) => i + 1,
+    ).join("<br>");
+  }
+  function saveSource() {
+    const area = document.getElementById("editor-area");
+    if (editorTab === "content") editorContentCache = area.value;
+    else editorStylesCache = area.value;
+    document.getElementById("ui-content").innerHTML = editorContentCache;
+    const styleEl = document.querySelector("head style");
+    if (styleEl) styleEl.textContent = editorStylesCache;
+    restoreEditControls(isEditing);
+    closeSourceEditor();
+  }
+  document
+    .getElementById("editor-area")
+    .addEventListener("keydown", function (e) {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const s = this.selectionStart;
+        this.value =
+          this.value.substring(0, s) +
+          "  " +
+          this.value.substring(this.selectionEnd);
+        this.selectionStart = this.selectionEnd = s + 2;
+        updateLineNumbers();
+      }
+    });
+  document
+    .getElementById("editor-area")
+    .addEventListener("input", updateLineNumbers);
+  document
+    .getElementById("editor-area")
+    .addEventListener("scroll", function () {
+      document.getElementById("editor-lines").scrollTop = this.scrollTop;
+    });
+</script>
+<script>
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "e") {
+      e.preventDefault();
+      openEditor();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === "0") {
+      e.preventDefault();
+      fs = 1;
+      adjSize(0);
+    }
+    if (e.key === "Escape") {
+      if (document.getElementById("ui-editor-modal").style.display !== "none")
+        closeSourceEditor();
+      else if (isEditing) cancelEdits();
+    }
+  });
+  document.querySelectorAll("pre").forEach((pre) => {
+    const copy = document.createElement("button");
+    copy.textContent = "Copy";
+    copy.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(
+        pre.querySelector("code")?.textContent || pre.textContent,
+      );
+      copy.textContent = "Copied";
+      setTimeout(() => {
+        copy.textContent = "Copy";
+      }, 1500);
+    });
+    pre.before(copy);
+  });
+</script>
+
+</body>
+</html>

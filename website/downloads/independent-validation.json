@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "paper_model_rows_independently_recomputed": 12,
+  "split_method_metric_rows_recomputed": 48,
+  "model_inference_threshold_and_training_mean_checks": 8,
+  "unique_output_tasks": 642,
+  "unique_input_tasks": 1699,
+  "git_numstat_comparisons": 623,
+  "git_parser_rejections": [
+    "astropy__astropy-14309",
+    "django__django-11066",
+    "django__django-12050",
+    "django__django-13033",
+    "django__django-13670",
+    "django__django-13809",
+    "django__django-14140",
+    "django__django-15561",
+    "matplotlib__matplotlib-23476",
+    "matplotlib__matplotlib-25332",
+    "pytest-dev__pytest-10051",
+    "pytest-dev__pytest-7432",
+    "scikit-learn__scikit-learn-13135",
+    "scikit-learn__scikit-learn-13439",
+    "sphinx-doc__sphinx-9367",
+    "sympy__sympy-15345",
+    "sympy__sympy-16450",
+    "sympy__sympy-16792",
+    "sympy__sympy-24066"
+  ],
+  "changed_line_mismatches": [],
+  "cached_source_metadata_files": 843,
+  "execution": "Only git's read-only --numstat parser was used; no patch application, test execution or benchmark program execution."
+}
