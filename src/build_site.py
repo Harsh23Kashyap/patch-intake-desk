@@ -13,8 +13,8 @@ def main():
     template = (ROOT / "templates/index.html").read_text()
     editor = (ROOT / "templates/editor.html").read_text()
     css = (SITE / "styles.css").read_text()
-    template = template.replace('<link rel="stylesheet" href="styles.css" />', '<style id="ui-local-styles">' + css + '</style>')
-    if '<style id="ui-local-styles">' not in template:
+    template = template.replace('<link rel="stylesheet" href="styles.css" />', '<style id="ui-page-styles">' + css + '</style>')
+    if '<style id="ui-page-styles">' not in template:
         raise ValueError("Stylesheet insertion target is missing")
     template = template.replace("</body>", editor + "\n</body>")
     (SITE / "index.html").write_text(template)
