@@ -1,0 +1,8 @@
+{
+  "files": 843,
+  "status": {
+    "ok": 831,
+    "unavailable": 12
+  },
+  "execution": "text downloads only; no patches applied or tests run"
+}
