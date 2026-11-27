@@ -1,0 +1,9 @@
+source/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.site-verify/
+
+website/qa/
+results/completion-fragment.json
