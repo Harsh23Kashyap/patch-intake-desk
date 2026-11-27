@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/Harsh23Kashyap/patch-intake-desk",
+  "website": "https://harsh23kashyap.github.io/patch-intake-desk/",
+  "measured_deployed_commit": "c9bba5659b090b80749d2d41e99b1ca3a722d3d0",
+  "successful_pages_run": "https://github.com/Harsh23Kashyap/patch-intake-desk/actions/runs/46070991129",
+  "hosted_derived_data_sha256": "f2198a35af68ffabb9015b94db455d2c382017e7af525256330cc47b92eaa0bb",
+  "hosted_data_matches_local": true,
+  "hosted_browser_checks": [
+    "642-case payload loaded",
+    "SavedCodex + incorrect-but-accepted filter returned19 held-out cases",
+    "Recorded outcome reveal showed13/15 historical tests passed for selected incorrect patch",
+    "Reset returned default case list",
+    "No console errors"
+  ],
+  "raw_source_inputs_published": false,
+  "private_records_published": false,
+  "spoken_screen_reader_test": "not performed",
+  "ci_scope": "JavaScript syntax and derived public-artifact checks; full raw-source research validator ran locally.",
+  "provider_annotations": "Pages actions emitted Node20 deprecation annotations while successfully running on Node24."
+}

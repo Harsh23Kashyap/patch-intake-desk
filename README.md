@@ -42,3 +42,5 @@ The upstream repository has no explicit license file at the pinned commit. The s
 No email has been sent by this study. Public delivery status and hosted checks are recorded separately in the QA artifacts.
 
 Implementation and reanalysis were prepared with Codex assistance. Research claims are linked to released inputs, frozen evaluation records and independent checks.
+
+Official PageSpeed Insights measured 99/100 mobile performance and 100/100 desktop performance; accessibility, best practices and SEO scored 100 on both. The [official report](https://pagespeed.web.dev/analysis/https-harsh23kashyap-github-io-patch-intake-desk/kw3noqewiasxa23g7bjcfu?form_factor=mobile) is a lab measurement, with no CrUX field data. Automated accessibility is separate from a spoken screen-reader pass, which has not been performed. See `results/pagespeed-mobile.json`, `results/pagespeed-desktop.json` and `results/delivery.json`.

@@ -1,0 +1,27 @@
+{
+  "strategy": "desktop",
+  "source": "Official PageSpeed Insights web report, read through Chrome CUA",
+  "report_url": "https://pagespeed.web.dev/analysis/https-harsh23kashyap-github-io-patch-intake-desk/kw3noqewiasxa23g7bjcfu?form_factor=desktop",
+  "requested_url": "https://harsh23kashyap.github.io/patch-intake-desk/",
+  "captured_at_local": "2026-11-28 03:04 GMT+05:30",
+  "lighthouse_version": "13.6.0",
+  "scores": {
+    "performance": 100,
+    "accessibility": 100,
+    "best_practices": 100,
+    "seo": 100
+  },
+  "metrics": {
+    "fcp_seconds": 0.3,
+    "lcp_seconds": 0.3,
+    "total_blocking_time_ms": 0,
+    "cumulative_layout_shift": 0,
+    "speed_index_seconds": 0.3
+  },
+  "field_data": "No CrUX field data",
+  "acquisition_note": "Direct API returned429; these measurements come from the successful official web report.",
+  "observations": [
+    "GitHub Pages cache-lifetime advisory, estimated72KiB.",
+    "Forced-reflow advisory; measured total blocking time0ms."
+  ]
+}
