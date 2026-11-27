@@ -1970,7 +1970,7 @@ body {
       </p></noscript
     >
   <div
-  id="ui-edit-bar"
+  id="ui-edit-bar" role="region" aria-label="Page editing tools"
   style="
     display: none;
     position: fixed;
@@ -2015,7 +2015,7 @@ body {
         "
         >Edit Mode</span
       >
-      <span style="color: #6b7b8d; font-size: calc(12px * var(--font-scale))"
+      <span style="color: #536273; font-size: calc(12px * var(--font-scale))"
         >Click any text to edit directly</span
       >
     </div>
@@ -3067,7 +3067,7 @@ body {
     ></div>
     <select
       onchange="applyHeading(this.value);this.selectedIndex=0;"
-      title="Heading level"
+      aria-label="Heading level" title="Heading level"
       style="
         height: 28px;
         border: none;

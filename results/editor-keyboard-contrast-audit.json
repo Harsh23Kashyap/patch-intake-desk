@@ -62,5 +62,31 @@
   },
   "manual_limits": [
     "No fresh full scientific-control matrix, whole-document axe, PSI, clipboard, print or spoken native screen-reader pass."
-  ]
+  ],
+  "visible_toolbar_follow_up": {
+    "date": "2026-11-28",
+    "scope": "Whole-document native IAB axe with the WYSIWYG editing controls visible; no app exclusions. Dated performance evidence is unchanged.",
+    "axe_version": "4.10.3",
+    "violations": 0,
+    "passes": 54,
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 28
+      }
+    ],
+    "viewport": {
+      "windowWidth": 1280,
+      "windowHeight": 720
+    },
+    "fixes": [
+      "Named editing-tools region",
+      "Explicit aria-label on Heading level select",
+      "Readable light-toolbar hint"
+    ],
+    "limits": [
+      "Incomplete SVG/contrast items remain manual judgment, not certified passes.",
+      "No new spoken VoiceOver, full rich-text matrix or PageSpeed run."
+    ]
+  }
 }
