@@ -34,6 +34,8 @@ jobs:
         run: python3 presentation/presentation_cleanup.py site-fast
       - name: Edit interface copy without changing saved records
         run: python3 presentation/copy_edit.py site-fast
+      - name: Check inline application scripts after presentation edits
+        run: python3 presentation/check_inline_scripts.py site-fast
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site-fast
