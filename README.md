@@ -10,6 +10,9 @@ All twelve published input/output score rows reproduce from the authors' saved m
 
 Python 3.14 and NumPy 2.4.4 were used for the recorded study. Matplotlib 3.11.1 is optional for standalone figures. No paid API, local model or upstream requirements installation is needed.
 
+
+For the commands below, first use the isolated research checkout described in the [reproduction guide](presentation/REPRODUCING.md). This branch also contains maintained website and publishing changes.
+
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
