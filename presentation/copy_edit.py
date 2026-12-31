@@ -4,6 +4,11 @@ from html.parser import HTMLParser
 import argparse, hashlib, json, re
 
 REPLACEMENTS = {
+    'A small review gate kept more working patches. Its risk limit broke on new repositories.': 'The static screen kept more working patches than the length-only rule. It also accepted too many incorrect patches on unseen repositories.',
+    'I reproduced the published scores, then tested whether cheap static evidence could help an output bouncer. The held-out results show where the gate failed.': 'I reproduced the published scores and used saved source checks to test a patch-review rule on unseen repositories.',
+    'Matching text.': 'The patch text matched.',
+    'A failed risk limit.': 'The review rule still missed its target.',
+    'comparison baseline was not calibrated': 'The comparison baseline was not calibrated',
     'What it set out to do.': 'Research question.',
     'Method in plain terms.': 'Method.',
     'What this application can establish': 'What the results show',
@@ -135,7 +140,7 @@ def main():
         if path.name == "index.html": new=visible_focus(new)
         # Keep the upgraded theme readable without changing original study sources.
         if path == root/"upgraded/index.html":
-            theme_style = '<style id="reviewed-theme-contrast">body.dark input[type="search"]{background:#303539;color:#f1eeee}body.dark footer a{color:#d0d9df}body.dark input[type="search"]::placeholder{color:#c4cbd4;opacity:1}</style>'
+            theme_style = '<style id="reviewed-theme-contrast">#evidence li{overflow-wrap:anywhere}body.dark input[type="search"]{background:#303539;color:#f1eeee}body.dark footer a{color:#d0d9df}body.dark input[type="search"]::placeholder{color:#c4cbd4;opacity:1}</style>'
             if "reviewed-theme-contrast" not in new:
                 assert "</head>" in new
                 new=new.replace("</head>",theme_style+"</head>",1)
