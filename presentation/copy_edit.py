@@ -131,12 +131,39 @@ def visible_focus(source):
 
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
+def readable_patch_route(html):
+    figure = re.search(r'(<figure class="workshop">\s*<svg\b.*?</svg>)', html, re.S)
+    if not figure or 'class="patch-review-route"' in html:
+        return html
+
+    route = """
+          <ol class="patch-review-route" aria-label="Patch review workflow">
+            <li>Issue</li>
+            <li>Input gate</li>
+            <li>Output gate</li>
+            <li>Review queue</li>
+          </ol>"""
+    style = """
+<style>
+.patch-review-route { display: none; }
+@media (max-width: 600px) {
+  .workshop > svg, .workshop > #animate-gate { display: none; }
+  .workshop > figcaption { margin-top: .75rem; }
+  .patch-review-route { display: block; margin: 0; padding: 0 0 0 1.75rem; }
+  .patch-review-route li { padding: .4rem .25rem; font-size: 1rem; font-weight: 600; }
+}
+</style>
+"""
+    html = html[:figure.end()] + route + html[figure.end():]
+    return html.replace('</head>', style + '</head>', 1)
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('site');args=parser.parse_args();root=Path(args.site)
     assert (root/'index.html').is_file()
     changes=[]
     for path in sorted(root.rglob('*.html')):
-        old=path.read_text();new=CopyEditor(old).edited()
+        old=path.read_text();new=readable_patch_route(CopyEditor(old).edited())
         if path.name == "index.html": new=visible_focus(new)
         # Keep the upgraded theme readable without changing original study sources.
         if path == root/"upgraded/index.html":
